@@ -1,0 +1,26 @@
+# Sicaklik kademeleri ve tepkiler (thermal_monitor ve thermal_pick ortak okur).
+# DIKKAT: Esik degerleri ve tepkiler gecici VARSAYIMDIR. Dersin gercek degerleri henuz
+# paylasilmadi; gelince yalnizca bu dosya degisir (kod degismez).
+/**:
+  ros__parameters:
+    # 5 kademe, soguktan sicaga
+    level_names: ["cok_soguk", "soguk", "ilik", "sicak", "cok_sicak"]
+    level_labels: ["COK SOGUK", "SOGUK", "ILIK", "SICAK", "COK SICAK"]
+    # 4 sinir [C]: T < 0 cok soguk | 0..15 soguk | 15..30 ilik | 30..50 sicak | T >= 50 cok sicak
+    level_edges_c: [0.0, 15.0, 30.0, 50.0]
+    # Canli kademe yayininda sinir civarinda titremeyi onleyen histerezis [C]
+    hysteresis_c: 0.5
+
+    # Kademe basina tepki (varsayim):
+    #   reddet: kavrama yok, kol geri cekilir, uyari verilir (gripper/nesne guvenligi)
+    #   al:     nesne alinir ve kademenin bolgesine birakilir
+    level_actions: ["reddet", "al", "al", "al", "reddet"]
+    # Birakma bolgesi (zone_<ad>); reddet icin bos
+    level_zones: ["", "soguk", "normal", "sicak", ""]
+    # Tasima hizi carpani (>1 hizli): sicak nesne gripper'da daha kisa sure kalsin
+    level_speed: [1.0, 1.0, 1.0, 1.6, 1.0]
+
+    # Birakma bolgeleri [x, y, x, y, ...] (base_link, m); bolgeye sirayla birakilir
+    zone_soguk: [0.22, -0.09]
+    zone_normal: [0.23, 0.0]
+    zone_sicak: [0.20, 0.10, 0.17, 0.17]

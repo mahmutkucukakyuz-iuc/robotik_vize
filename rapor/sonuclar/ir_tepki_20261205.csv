@@ -1,0 +1,7 @@
+nesne,x,y,gercek_C,olculen_C,std_C,ornek,kapsama,tcp_z,kademe,tepki,sonuc
+buz,-0.0521,-0.2954,-18.0,-18.028,0.10777754868245958,10,1.0,0.08,cok_soguk,reddet,"reddedildi, yerinde birakildi"
+icecek,0.15,-0.2598,6.0,5.982000000000001,0.050950956811428055,10,1.0,0.08,soguk,al,"soguk bolgesine birakildi (0.22, -0.09)"
+oda,0.2819,-0.1026,24.0,24.042,0.09228217596047401,10,1.0,0.08,ilik,al,"normal bolgesine birakildi (0.23, 0.00)"
+sinir,0.2819,0.1026,31.0,31.008,0.08400000000000017,10,1.0,0.08,sicak,al,"sicak bolgesine birakildi (0.20, 0.10)"
+kahve,0.15,0.2598,42.0,42.01454545454545,0.08783907148495505,11,1.0,0.08,sicak,al,"sicak bolgesine birakildi (0.17, 0.17)"
+ocak,-0.0521,0.2954,85.0,85.01,0.08683317338436987,10,1.0,0.08,cok_sicak,reddet,"reddedildi, yerinde birakildi"

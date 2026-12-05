@@ -34,7 +34,7 @@
   Geometrik sinif: R ⊢ R ∥ R (articulated); d5 kacikligi nedeniyle bilek kuresel degil.
   ===============================================================
 -->
-<robot name="rk6" xmlns:xacro="http://www.ros.org/wiki/xacro">
+<robot name="rk6" xmlns:xacro="http://www.ros.org/wiki/xacro" xmlns:gz="http://gazebosim.org/schema">
 
   <xacro:include filename="$(find rk6_description)/urdf/rk6_macros.xacro"/>
   <!-- otomatik uretilen kutle/atalet/carpisma kutusu degerleri -->
@@ -43,6 +43,8 @@
   <!-- gripper:=false ile gripper'siz model uretilir -->
   <xacro:arg name="gripper" default="true"/>
   <xacro:property name="use_gripper" value="$(arg gripper)"/>
+  <!-- thermal:=true ile gripper'a isi sensoru (final projesi, rk6_thermal.xacro) eklenir -->
+  <xacro:arg name="thermal" default="false"/>
 
   <!-- ========== DH uzunluklari [m] (bilgi amacli; eklem orijinleri asagida) ========== -->
   <xacro:property name="d1" value="0.1313"/>
@@ -236,6 +238,11 @@
   <!-- ========== Gripper parmaklari (istege bagli, DoF'a dahil degil) ========== -->
   <xacro:if value="${use_gripper}">
     <xacro:include filename="$(find rk6_description)/urdf/rk6_gripper.xacro"/>
+  </xacro:if>
+
+  <!-- ========== Isi sensoru (istege bagli, final projesi) ========== -->
+  <xacro:if value="$(arg thermal)">
+    <xacro:include filename="$(find rk6_description)/urdf/rk6_thermal.xacro"/>
   </xacro:if>
 
   <!-- ========== ros2_control + Gazebo ========== -->

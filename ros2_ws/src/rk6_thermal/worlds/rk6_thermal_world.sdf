@@ -1,0 +1,215 @@
+<?xml version="1.0" ?>
+<!-- rk6 final projesi dunyasi: manipulasyon dunyasiyla ayni sistemler + sicakliklari farkli alti kup
+     ve uc birakma bolgesi (soguk / normal / sicak). Robot dogrudan zeminde (base_link = world).
+     Kup ve bolge konumlari dik asagi kavrama erisiminde (r = 0.22..0.30 m), birbirinden >= 0.06 m uzak. -->
+<sdf version="1.10">
+  <world name="rk6_world">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin filename="gz-sim-imu-system" name="gz::sim::systems::Imu"/>
+
+    <gravity>0 0 -9.81</gravity>
+
+    <!-- Ortam sicakligi 20 C: sicakligi verilmemis her yuzey (zemin, robot) bu sicakliktadir -->
+    <atmosphere type="adiabatic">
+      <temperature>293.15</temperature>
+      <temperature_gradient>0</temperature_gradient>
+    </atmosphere>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Sicakligi farkli 3 cm, 30 g kupler (r = 0.30 m yayinda, -100..100 derece).
+         Sicaklik <visual> icindeki gz-sim-thermal-system eklentisiyle Kelvin olarak verilir;
+         gripper IR termometresi (ir_thermometer) bunu olcer. Renk yalnizca gorsel ipucudur,
+         thermal_pick rengi kullanmaz. Konumlar thermal_pick'in objects parametresiyle ayni. -->
+
+    <!-- buz: -18 C (cok soguk: dondurucudan cikmis) -->
+    <model name="sicak_buz">
+      <pose>-0.0521 -0.2954 0.015 0 0 0</pose>
+      <link name="link">
+        <inertial><mass>0.03</mass>
+          <inertia><ixx>4.5e-6</ixx><iyy>4.5e-6</iyy><izz>4.5e-6</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction>
+            <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact>
+          </surface>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+          <material><ambient>0.75 0.9 1 1</ambient><diffuse>0.75 0.9 1 1</diffuse></material>
+          <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+            <temperature>255.15</temperature>
+          </plugin>
+        </visual>
+      </link>
+    </model>
+
+    <!-- icecek: 6 C (soguk: buzdolabi) -->
+    <model name="sicak_icecek">
+      <pose>0.1500 -0.2598 0.015 0 0 0</pose>
+      <link name="link">
+        <inertial><mass>0.03</mass>
+          <inertia><ixx>4.5e-6</ixx><iyy>4.5e-6</iyy><izz>4.5e-6</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction>
+            <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact>
+          </surface>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+          <material><ambient>0.2 0.5 0.95 1</ambient><diffuse>0.2 0.5 0.95 1</diffuse></material>
+          <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+            <temperature>279.15</temperature>
+          </plugin>
+        </visual>
+      </link>
+    </model>
+
+    <!-- oda: 24 C (ilik: oda sicakligina yakin) -->
+    <model name="sicak_oda">
+      <pose>0.2819 -0.1026 0.015 0 0 0</pose>
+      <link name="link">
+        <inertial><mass>0.03</mass>
+          <inertia><ixx>4.5e-6</ixx><iyy>4.5e-6</iyy><izz>4.5e-6</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction>
+            <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact>
+          </surface>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+          <material><ambient>0.6 0.6 0.6 1</ambient><diffuse>0.6 0.6 0.6 1</diffuse></material>
+          <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+            <temperature>297.15</temperature>
+          </plugin>
+        </visual>
+      </link>
+    </model>
+
+    <!-- sinir: 31 C (sicak: 30 C sinirinin hemen ustu) -->
+    <model name="sicak_sinir">
+      <pose>0.2819 0.1026 0.015 0 0 0</pose>
+      <link name="link">
+        <inertial><mass>0.03</mass>
+          <inertia><ixx>4.5e-6</ixx><iyy>4.5e-6</iyy><izz>4.5e-6</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction>
+            <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact>
+          </surface>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+          <material><ambient>0.95 0.75 0.3 1</ambient><diffuse>0.95 0.75 0.3 1</diffuse></material>
+          <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+            <temperature>304.15</temperature>
+          </plugin>
+        </visual>
+      </link>
+    </model>
+
+    <!-- kahve: 42 C (sicak) -->
+    <model name="sicak_kahve">
+      <pose>0.1500 0.2598 0.015 0 0 0</pose>
+      <link name="link">
+        <inertial><mass>0.03</mass>
+          <inertia><ixx>4.5e-6</ixx><iyy>4.5e-6</iyy><izz>4.5e-6</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction>
+            <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact>
+          </surface>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+          <material><ambient>0.95 0.5 0.1 1</ambient><diffuse>0.95 0.5 0.1 1</diffuse></material>
+          <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+            <temperature>315.15</temperature>
+          </plugin>
+        </visual>
+      </link>
+    </model>
+
+    <!-- ocak: 85 C (cok sicak) -->
+    <model name="sicak_ocak">
+      <pose>-0.0521 0.2954 0.015 0 0 0</pose>
+      <link name="link">
+        <inertial><mass>0.03</mass>
+          <inertia><ixx>4.5e-6</ixx><iyy>4.5e-6</iyy><izz>4.5e-6</izz><ixy>0</ixy><ixz>0</ixz><iyz>0</iyz></inertia>
+        </inertial>
+        <collision name="c">
+          <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+          <surface>
+            <friction><ode><mu>1.5</mu><mu2>1.5</mu2></ode></friction>
+            <contact><ode><kp>1e6</kp><kd>100</kd><min_depth>0.001</min_depth><max_vel>0.1</max_vel></ode></contact>
+          </surface>
+        </collision>
+        <visual name="v">
+          <geometry><box><size>0.03 0.03 0.03</size></box></geometry>
+          <material><ambient>0.85 0.1 0.05 1</ambient><diffuse>0.85 0.1 0.05 1</diffuse></material>
+          <plugin filename="gz-sim-thermal-system" name="gz::sim::systems::Thermal">
+            <temperature>358.15</temperature>
+          </plugin>
+        </visual>
+      </link>
+    </model>
+
+    <!-- Birakma bolgeleri (yalnizca gorsel isaret, carpismasiz, ortam sicakliginda) -->
+    <model name="bolge_soguk_0"><static>true</static><pose>0.22 -0.09 0.0005 0 0 0</pose><link name="l">
+      <visual name="v"><geometry><box><size>0.05 0.05 0.001</size></box></geometry>
+        <material><ambient>0.3 0.55 1 1</ambient><diffuse>0.3 0.55 1 1</diffuse></material></visual></link></model>
+    <model name="bolge_normal_0"><static>true</static><pose>0.23 0.0 0.0005 0 0 0</pose><link name="l">
+      <visual name="v"><geometry><box><size>0.05 0.05 0.001</size></box></geometry>
+        <material><ambient>0.55 0.55 0.55 1</ambient><diffuse>0.55 0.55 0.55 1</diffuse></material></visual></link></model>
+    <model name="bolge_sicak_0"><static>true</static><pose>0.2 0.1 0.0005 0 0 0</pose><link name="l">
+      <visual name="v"><geometry><box><size>0.05 0.05 0.001</size></box></geometry>
+        <material><ambient>1 0.45 0.1 1</ambient><diffuse>1 0.45 0.1 1</diffuse></material></visual></link></model>
+    <model name="bolge_sicak_1"><static>true</static><pose>0.17 0.17 0.0005 0 0 0</pose><link name="l">
+      <visual name="v"><geometry><box><size>0.05 0.05 0.001</size></box></geometry>
+        <material><ambient>1 0.45 0.1 1</ambient><diffuse>1 0.45 0.1 1</diffuse></material></visual></link></model>
+  </world>
+</sdf>

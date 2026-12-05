@@ -2,6 +2,12 @@
 
 BLMU7619 Robot Teknolojileri vize projesi. `rk6`, kendi tasarımım olan 6 döner eklemli bir seri robot koldur: Fusion 360'ta tasarlandı, URDF/Xacro ile modellendi, Gazebo Jetty'de simüle edildi ve ROS 2 Lyrical üzerinden kontrol edildi.
 
+> **Final projesi (geliştirme sürüyor, dal `final-isi-sensoru`):** gripper'ın iki parmak ucuna yeni bir Gazebo sensör tipi olarak temaslı sıcaklık sensörü (`fingertip_thermometer`) eklendi. Robot insan eli gibi nesneye dokunarak sıcaklığını hissediyor, 5 kademeye ayırıyor (çok soğuk, soğuk, ılık, sıcak, çok sıcak) ve kademeye göre tepki veriyor. Eşikler geçici varsayım. Ayrıntı: [`ros2_ws/src/rk6_thermal/README.md`](ros2_ws/src/rk6_thermal/README.md). Final çalışma alanı WSL'de `~/rt_final_ws` (kaynak bu klasöre bağlı); vize çalışma alanı `~/rt_ws` değişmedi.
+>
+> ```bash
+> ros2 launch rk6_thermal thermal_demo.launch.py
+> ```
+
 ![rk6 Gazebo'da](rapor/sonuclar/sekil1_gazebo.png)
 
 - **Geometrik sınıf:** R ⊢ R ∥ R (articulated), 6 DoF, kaçıklıklı bilek

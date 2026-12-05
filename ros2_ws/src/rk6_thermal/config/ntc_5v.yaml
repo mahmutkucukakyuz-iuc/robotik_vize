@@ -1,0 +1,19 @@
+# Parmak ucu sicaklik sensoru: elektrik zinciri (ntc_converter okur).
+# Su an 5 V (ornegin 5 V Arduino, 10 bit ADC). Kart degisirse yalnizca bu dosya ve
+# rk6_description/urdf/rk6_thermal.xacro'daki <electrical> blogu degisir
+# (ornek 3.3 V / 12 bit: supply_v 3.3, adc_vref 3.3, adc_bits 12).
+#
+#   5 V -- R_sabit 10 kOhm --+-- ADC girisi
+#                            NTC 10 kOhm @ 25 C, B 3950
+#                            |
+#                           GND
+/**:
+  ros__parameters:
+    supply_v: 5.0
+    adc_vref: 5.0
+    adc_bits: 10
+    r_fixed: 10000.0
+    r0: 10000.0
+    beta: 3950.0
+    t0_c: 25.0
+    sides: ["left", "right"]

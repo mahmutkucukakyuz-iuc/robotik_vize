@@ -1,0 +1,85 @@
+<?xml version="1.0"?>
+<!--
+  rk6 gripper isi sensorleri (final projesi). thermal:=true ile modele eklenir; varsayilan kapali,
+  boylece vize modeli degismez.
+
+  Sensor: kendi yazdigimiz yeni Gazebo sensor tipi "fingertip_thermometer"
+  (rk6_fingertip_thermometer paketi). Kamera DEGIL. Her iki parmagin pad ic yuzeyinde, uca yakin
+  birer temasli sicaklik sensoru (parmak pedine gomulu termistor gibi; insan parmak ucu benzetmesi):
+    - nesneye degince ~0.5 s.de nesne sicakligina yaklasir (temas iletimi, tau_contact 0.15 s)
+    - birkac mm yakindaysa zayif isinir/sogur (yakin alan, near_range 20 mm'de sifira iner)
+    - 20 mm'den uzaktaysa yalnizca ortam (oda) sicakligini hisseder
+    - nesneden ayrilinca ortama doner (tau_ambient 4 s; parmak birkac saniye sicak/soguk kalir)
+  Ayrinti ve denklem: rk6_fingertip_thermometer/src/FingertipThermometer.hh
+
+  Konum: pad ic yuzeyi (parmak cercevesinde y = 0), x = pad merkezi, z = 0.150 (tool0 yuksekligi;
+  kavramada 3 cm kupun ortasina gelir). Kucuk altin renkli kare yalnizca gorsel isarettir.
+
+  Elektrik: her sensor gercek donanim gibi ham ADC sayisi verir (5 V gerilim bolucu, 10 kOhm NTC,
+  10 bit ADC). Sicakliga ceviri ROS'ta rk6_thermal/ntc_converter ile yapilir.
+  Cikis (gz -> ROS koprusu rk6_thermal paketinde), side = left / right:
+    /gripper_tip/<side>/adc                ham ADC sayisi (0..1023)
+    /gripper_tip/<side>/ideal_temperature  sensor elemaninin gercek sicakligi [C] (yalniz tanilama)
+    /gripper_tip/<side>/contact            1 = temas var
+    /gripper_tip/<side>/distance           en yakin sicakligi verilmis nesneye uzaklik [m]
+
+  Not: onceki surumdeki temassiz IR termometre (rk6_ir_thermometer) gripper'dan cikarildi;
+  paketi depoda duruyor ama kullanilmiyor.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" xmlns:gz="http://gazebosim.org/schema">
+
+  <xacro:macro name="rk6_tip_sensor" params="side sign r0_error">
+    <!-- gorsel isaret: pad ic yuzeyinde ince altin kare (carpismasiz) -->
+    <joint name="gripper_${side}_tip_sensor_joint" type="fixed">
+      <parent link="gripper_${side}_finger"/>
+      <child link="gripper_${side}_tip_sensor"/>
+      <origin xyz="${pad_cx} 0 0.150" rpy="0 0 0"/>
+    </joint>
+    <link name="gripper_${side}_tip_sensor">
+      <visual>
+        <origin xyz="0 ${sign*0.0002} 0" rpy="0 0 0"/>
+        <geometry><box size="0.008 0.0006 0.008"/></geometry>
+        <material name="tip_gold"><color rgba="0.95 0.7 0.1 1"/></material>
+      </visual>
+      <xacro:small_inertial m="0.0005"/>
+    </link>
+
+    <gazebo reference="gripper_${side}_tip_sensor">
+      <sensor name="tip_${side}" type="custom" gz:type="fingertip_thermometer">
+        <always_on>1</always_on>
+        <update_rate>20</update_rate>
+        <topic>gripper_tip/${side}</topic>
+        <gz:fingertip_thermometer>
+          <tau_ambient>4.0</tau_ambient>
+          <tau_contact>0.15</tau_contact>
+          <near_gain>1.9</near_gain>
+          <near_range>0.02</near_range>
+          <contact_distance>0.0015</contact_distance>
+          <!-- 5 V gerilim bolucu + 10 kOhm NTC (B 3950) + 10 bit ADC; ayni nominal degerler
+               rk6_thermal/config/ntc_5v.yaml'da (cevirici). r0_error: parcanin sabit hatasi -->
+          <electrical>
+            <supply_v>5.0</supply_v>
+            <adc_vref>5.0</adc_vref>
+            <adc_bits>10</adc_bits>
+            <r_fixed>10000</r_fixed>
+            <r0>10000</r0>
+            <beta>3950</beta>
+            <t0>25</t0>
+            <r0_error>${r0_error}</r0_error>
+            <noise type="gaussian"><mean>0</mean><stddev>0.5</stddev></noise>
+          </electrical>
+        </gz:fingertip_thermometer>
+      </sensor>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- r0_error: her NTC'nin %1 tolerans icinde sabit hatasi (varsayim) -->
+  <xacro:rk6_tip_sensor side="left" sign="1" r0_error="0.004"/>
+  <xacro:rk6_tip_sensor side="right" sign="-1" r0_error="-0.006"/>
+
+  <!-- fingertip_thermometer sensorlerini olusturan/guncelleyen sistem -->
+  <gazebo>
+    <plugin filename="rk6_fingertip_thermometer_system" name="rk6::FingertipThermometerSystem"/>
+  </gazebo>
+
+</robot>
