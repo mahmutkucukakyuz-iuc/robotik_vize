@@ -6,7 +6,9 @@ kare kare birlestirilir (kayit gercek zamandan bagimsiz; simulasyon yavaslasa da
 Cikti (out_dir, varsayilan ~/rk6_video_raw):
   overview/<ns>.jpg   genel bakis kamerasi (ad = sim zamani, ns)
   wrist/<ns>.jpg      bilek kamerasi (en fazla wrist_hz)
-  log.jsonl           {"t": sim_s, "kind": "temp"|"event"|"tip", ...}  (tip: temas ve parmak-nesne uzakligi)
+  log.jsonl           {"t": sim_s, "kind": "temp"|"event"|"tip"|"chain", ...}
+                      tip: temas ve parmak-nesne uzakligi; chain: her parmagin ham ADC sayisi,
+                      NTC direnci ve cevrilen sicakligi (okuma zinciri)
 """
 import json
 import os
@@ -16,9 +18,9 @@ import cv2
 import rclpy
 from cv_bridge import CvBridge
 from rclpy.node import Node
-from rclpy.qos import QoSProfile, ReliabilityPolicy
+from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from sensor_msgs.msg import Image, Temperature
-from std_msgs.msg import String
+from std_msgs.msg import Float64, String
 
 
 def stamp_s(msg):
@@ -47,6 +49,11 @@ class DemoRecorder(Node):
         self.create_subscription(Temperature, '/gripper_temperature', self.on_temp, 10)
         self.create_subscription(String, '/thermal_pick/event', self.on_event, 10)
         self.create_subscription(String, '/gripper_tip/state', self.on_tip, 10)
+        # sensor okuma zinciri: ham ADC, hesaplanan NTC direnci, cevrilen sicaklik (her parmak)
+        for side in ('left', 'right'):
+            for key in ('adc', 'ntc_ohm', 'temperature'):
+                self.create_subscription(Float64, f'/gripper_tip/{side}/{key}', self._chain(side, key),
+                                         qos_profile_sensor_data)
         self.create_timer(10.0, lambda: self.get_logger().info(f'{self.n_over} genel bakis karesi'))
         self.get_logger().info(f'kayit: {self.out}')
 
@@ -73,6 +80,12 @@ class DemoRecorder(Node):
 
     def on_temp(self, msg):
         self._write({'t': stamp_s(msg), 'kind': 'temp', 'value': msg.temperature})
+
+    def _chain(self, side, key):
+        def cb(msg):
+            self._write({'t': self.get_clock().now().nanoseconds * 1e-9, 'kind': 'chain',
+                         'side': side, 'key': key, 'v': msg.data})
+        return cb
 
     def on_tip(self, msg):
         rec = json.loads(msg.data)

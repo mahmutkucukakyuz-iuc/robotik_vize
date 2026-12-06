@@ -2,12 +2,13 @@
 """compose_video: demo_recorder'in ham kaydini (~/rk6_video_raw) 1920x1080, 30 fps video
 karelerine cevirir (~/rk6_video/frames/%06d.jpg). Kodlama (H.264) ffmpeg ile ayrica yapilir.
 
-Kurgu (B acilisi, parmak ucu surumu; KURGU-NOTU.md):
-  1. Acilis (gercek hiz, ~5 s): parmaklar 85 C'lik kupun iki yaninda (8.5 mm), okuma yavasca
-     yukseliyor; parmaklar kapanir, okuma ~82 C'ye cikar, robot birakip elini ceker.
-     Yazi: "Uzakta X °C · yanında Y °C" / "dokununca Z °C → bıraktı."
-  2. Tam tur (2x hiz): 6 kup; yaklas, dokun, hisset, tepki. Ilk 2.5 s "Baştan: 6 küp, 5 kademe".
-  3. Sonuc karti (7 s): yaninda ve dokununca okunan degerler, kademeler.
+Kurgu (A acilisi, okuma zinciri surumu; KURGU-NOTU.md):
+  1. Acilis (gercek hiz, ~4 s): parmaklar 85 C'lik kupe degiyor, panel "ADC -> C"; robot birakir.
+     Yazi: "Sağ parmak <ADC> okudu." / "Bu, <T> °C demek."
+  2. Aciklama (~19 s): devre semasi (5 V - 10 kOhm - NTC - ADC) ve kayittaki gercek sayilarla
+     6 adim: isi -> direnc -> gerilim -> ADC sayisi -> direnc -> Beta denklemi -> C -> kademe.
+  3. Tam tur (2x hiz): 6 kup; panelde canli ADC ve cevrilen sicaklik.
+  4. Sonuc karti (7 s).
 
 Kullanim: ros2 run rk6_thermal compose_video [--raw ~/rk6_video_raw] [--out ~/rk6_video]
 """
@@ -57,18 +58,24 @@ def load(raw):
     wrist = sorted(glob.glob(os.path.join(raw, 'wrist', '*.jpg')))
     o_t = [int(os.path.basename(p)[:-4]) * 1e-9 for p in over]
     w_t = [int(os.path.basename(p)[:-4]) * 1e-9 for p in wrist]
-    temps, events, tips = [], [], []
+    temps, events, tips, chain = [], [], [], []
     with open(os.path.join(raw, 'log.jsonl'), encoding='utf-8') as f:
         for line in f:
             r = json.loads(line)
-            {'temp': temps, 'tip': tips}.get(r['kind'], events).append(r)
-    for lst in (temps, events, tips):
+            {'temp': temps, 'tip': tips, 'chain': chain}.get(r['kind'], events).append(r)
+    for lst in (temps, events, tips, chain):
         lst.sort(key=lambda r: r['t'])
-    return over, o_t, wrist, w_t, temps, events, tips
+    return over, o_t, wrist, w_t, temps, events, tips, chain
 
 
 class Timeline:
-    def __init__(self, temps, events, tips=()):
+    def __init__(self, temps, events, tips=(), chain=()):
+        self.chain = {}
+        for r in chain:
+            self.chain.setdefault((r['side'], r['key']), ([], []))
+            ts, vs = self.chain[(r['side'], r['key'])]
+            ts.append(r['t'])
+            vs.append(r['v'])
         self.tips = list(tips)
         self.pt = [r['t'] for r in self.tips]
         self.tt = [r['t'] for r in temps]
@@ -85,6 +92,11 @@ class Timeline:
     def temp(self, t):
         i = bisect.bisect_right(self.tt, t) - 1
         return None if i < 0 else self.tv[i]
+
+    def chain_at(self, side, key, t):
+        ts, vs = self.chain.get((side, key), ([], []))
+        i = bisect.bisect_right(ts, t) - 1
+        return None if i < 0 else vs[i]
 
     def tip(self, t):
         i = bisect.bisect_right(self.pt, t) - 1
@@ -109,7 +121,7 @@ class Timeline:
         if k == 'start':
             return 'Görev: 6 küp. Robot her küpe insan eli gibi dokunarak sıcaklığını hissediyor'
         if k == 'approach':
-            return f'{n}: üstüne gidiliyor (parmak uzakta: nesneyi hissetmiyor, okuma oda sıcaklığına dönüyor)'
+            return f'{n}: üstüne gidiliyor (parmak uzakta: nesneyi hissetmiyor)'
         if k == 'near':
             return f'{n}: parmaklar küpün iki yanında, dokunmadan'
         if k == 'touch':
@@ -202,8 +214,14 @@ def tip_panel(d, x0, y0, w, h, tl, t):
         d.text((px(e) - d.textlength(lab, font=F['small']) / 2, by + 36), lab, font=F['small'], fill=DIM)
     m = px(temp)
     d.polygon([(m, by - 2), (m - 12, by - 22), (m + 12, by - 22)], fill=TXT)
+    # okuma zinciri: ham ADC -> cevrilen sicaklik (her parmak)
+    al, ar = tl.chain_at('left', 'adc', t), tl.chain_at('right', 'adc', t)
+    cl, cr = tl.chain_at('left', 'temperature', t), tl.chain_at('right', 'temperature', t)
+    if None not in (al, ar, cl, cr):
+        txt = f'ADC  sol {al:.0f} · sağ {ar:.0f}   →   {cl:.1f} / {cr:.1f} °C'.replace('.', ',')
+        d.text((x0 + 30, y0 + 346), txt, font=F['tab_b'], fill=TXT)
     # son 15 s grafik
-    gx0, gy0, gx1, gy1 = x0 + 30, y0 + 350, x0 + w - 30, y0 + h - 30
+    gx0, gy0, gx1, gy1 = x0 + 30, y0 + 390, x0 + w - 30, y0 + h - 24
     d.rectangle([gx0, gy0, gx1, gy1], outline=(60, 64, 72))
     d.text((gx0 + 8, gy0 + 6), 'son 15 s', font=F['small'], fill=DIM)
     ts, vs = tl.history(t, 15.0)
@@ -247,6 +265,84 @@ def overlay_box(img, text, f, cy, alpha=190):
         lx = (1280 - d.textlength(ln, font=f)) / 2
         d.text((lx, cy + k * lh), ln, font=f, fill=(255, 255, 255, 255))
     return Image.alpha_composite(img.convert('RGBA'), ov).convert('RGB')
+
+
+def resistor(d, x, y0, y1, col, w=4):
+    """Dikey zikzak direnc."""
+    n = 6
+    pts = [(x, y0)]
+    seg = (y1 - y0) / (n + 1)
+    for k in range(n):
+        pts.append((x + (18 if k % 2 == 0 else -18), y0 + seg * (k + 0.5) + seg / 2))
+    pts.append((x, y1))
+    d.line(pts, fill=col, width=w)
+
+
+def explain_card(step, nums, wrist_img=None):
+    """Okuma zinciri aciklamasi. step: 1..6 (o adima kadar gosterilir)."""
+    img = Image.new('RGB', (W, H), BG)
+    d = ImageDraw.Draw(img)
+    d.text((80, 50), 'Sıcaklık verisi nasıl okunuyor? (5 V, 10 bit)', font=F['title'], fill=TXT)
+    hi = (255, 170, 60)
+    base = (200, 205, 215)
+    x = 300
+    # devre
+    c1 = hi if step == 1 else base
+    c2 = hi if step == 2 else base
+    c3 = hi if step == 3 else base
+    d.text((x - 30, 160), '5 V', font=F['mid_b'], fill=TXT)
+    d.line([(x, 205), (x, 250)], fill=base, width=4)
+    resistor(d, x, 250, 400, base)
+    d.text((x + 40, 305), 'R sabit\n10 kΩ', font=F['tab'], fill=DIM)
+    d.line([(x, 400), (x, 470)], fill=base, width=4)
+    d.ellipse([x - 9, 461, x + 9, 479], fill=c2)
+    d.line([(x, 470), (x + 210, 470)], fill=c2, width=4)
+    d.rounded_rectangle([x + 210, 425, x + 400, 515], radius=12, outline=c3, width=4,
+                        fill=(40, 44, 54))
+    d.text((x + 236, 433), 'ADC 10 bit', font=F['tab_b'], fill=c3)
+    if step >= 3:
+        d.text((x + 236, 466), f'{nums["adc"]}', font=F['mid_b'], fill=hi if step == 3 else TXT)
+    if step >= 2:
+        d.text((x + 30, 525), f'V = {nums["v"]:.2f} V'.replace('.', ','), font=F['mid_b'],
+               fill=hi if step == 2 else TXT)
+    d.line([(x, 470), (x, 560)], fill=base, width=4)
+    d.rectangle([x - 26, 560, x + 26, 720], outline=c1, width=5)
+    d.line([(x - 50, 700), (x + 50, 580)], fill=c1, width=4)
+    d.polygon([(x + 50, 580), (x + 32, 586), (x + 44, 598)], fill=c1)
+    d.text((x + 70, 600), 'NTC (parmak ucu)\n10 kΩ @ 25 °C\nB = 3950', font=F['tab'], fill=c1 if step == 1 else DIM)
+    d.line([(x, 720), (x, 800)], fill=base, width=4)
+    for k, half in enumerate((40, 26, 12)):
+        d.line([(x - half, 800 + k * 14), (x + half, 800 + k * 14)], fill=base, width=4)
+    d.text((x - 30, 850), 'GND', font=F['tab'], fill=DIM)
+    if wrist_img is not None:
+        paste(img, wrist_img, 60, 900, 240, 180)
+        d.text((310, 1040), 'ölçülen an: sağ parmak 85 °C küpe değiyor', font=F['small'], fill=DIM)
+
+    steps = [
+        ('Isı → direnç', 'NTC\'nin direnci sıcaklıkla değişir: 25 °C\'de 10 kΩ, ısındıkça düşer.',
+         f'85 °C küpe değerken ≈ {nums["r_true"] / 1000:.2f} kΩ'),
+        ('Direnç → gerilim', 'Gerilim bölücü:  V = 5 V · R_NTC / (10 kΩ + R_NTC)',
+         f'V = {nums["v"]:.2f} V'),
+        ('Gerilim → sayı', '10 bit ADC:  sayı = V / 5 V · 1023', f'sayı = {nums["adc"]}'),
+        ('Sayı → direnç (yazılım)', 'R_NTC = 10 kΩ · sayı / (1023 − sayı)', f'R_NTC = {nums["r"] / 1000:.2f} kΩ'),
+        ('Direnç → sıcaklık', 'Beta denklemi:  1/T = 1/T₀ + ln(R/R₀) / B', f'T = {nums["temp"]:.1f} °C'),
+        ('Sıcaklık → karar', f'İki parmağın ortalaması {nums["mean"]:.1f}'.replace('.', ',')
+         + f' °C, sınır {nums["edge"]:g} °C',
+         f'{nums["level"]} → {nums["action"]}'),
+    ]
+    y = 170
+    for k, (head, body, val) in enumerate(steps, start=1):
+        if k > step:
+            break
+        cur = k == step
+        col = TXT if cur else DIM
+        d.text((900, y), f'{k}. {head}', font=F['mid_b'], fill=hi if cur else col)
+        d.text((940, y + 42), body, font=F['tab'], fill=col)
+        d.text((940, y + 76), val.replace('.', ','), font=F['tab_b'], fill=(120, 220, 140) if cur else col)
+        y += 128
+    d.text((900, 960), 'Donanım (1–3): Gazebo\'daki fingertip_thermometer eklentisi', font=F['small'], fill=DIM)
+    d.text((900, 990), 'Yazılım (4–6): ntc_converter ve thermal_pick node\'ları', font=F['small'], fill=DIM)
+    return img
 
 
 def frame(tl, over_img, wrist_img, t, tag=None, hook=None):
@@ -305,7 +401,9 @@ def end_card(tl, t_end):
            'kamera değil)', font=F['mid'], fill=DIM)
     d.text((140, 915), '20 mm\'den uzakta yalnız oda sıcaklığı, yanında hafif ısınma, dokununca ~1 s\'de '
            'nesnenin sıcaklığı', font=F['mid'], fill=DIM)
-    d.text((140, 990), 'rk6 · BLMU7619 Robot Teknolojileri · final projesi · ROS 2 Lyrical + Gazebo Jetty',
+    d.text((140, 960), 'Okuma zinciri: NTC → 5 V gerilim bölücü → 10 bit ADC → Beta denklemi → °C',
+           font=F['mid'], fill=DIM)
+    d.text((140, 1030), 'rk6 · BLMU7619 Robot Teknolojileri · final projesi · ROS 2 Lyrical + Gazebo Jetty',
            font=F['small'], fill=DIM)
     return img
 
@@ -318,8 +416,8 @@ def main():
     ap.add_argument('--speed', type=int, default=2)
     args, _ = ap.parse_known_args()
     raw, out = os.path.expanduser(args.raw), os.path.expanduser(args.out)
-    over, o_t, wrist, w_t, temps, events, tips = load(raw)
-    tl = Timeline(temps, events, tips)
+    over, o_t, wrist, w_t, temps, events, tips, chain = load(raw)
+    tl = Timeline(temps, events, tips, chain)
     fdir = os.path.join(out, 'frames')
     if os.path.isdir(fdir):
         shutil.rmtree(fdir)
@@ -348,21 +446,38 @@ def main():
     def src_range(t0, t1):
         return [i for i, tt in enumerate(o_t) if t0 <= tt <= t1]
 
-    # 1. acilis (B): hook nesnesinin yakin alan -> dokunma -> birakma anlari, gercek hiz
+    # 1. acilis (A): hook nesnesine dokunma ani ve birakma, gercek hiz
     dec = next(e for e in events if e['type'] == 'decision' and e.get('obj') == args.hook_obj)
-    touch = next(e for e in events if e['type'] == 'touch' and e.get('obj') == args.hook_obj)
     rej = next((e for e in events if e['type'] == 'reject' and e.get('obj') == args.hook_obj), dec)
-
-    def c0(v):
-        return f'{v:.0f}'.replace('-0', '0')
-    # "uzakta" degeri yazilmaz: parmakta onceki kupten kalan isi olabilir (olculen 23.5 C)
-    hook = (f'Yanında {c0(dec["near"])} °C · dokununca {c0(dec["temp"])} °C\n→ '
-            + ('bıraktı.' if dec['action'] == 'reddet' else 'aldı.'))
+    # karar anindan onceki 0.3 s'nin medyani (tek ornek ADC gurultusuyle +-1 oynar)
+    ts, vs = tl.chain.get(('right', 'adc'), ([], []))
+    win = [v for t_, v in zip(ts, vs) if dec['t'] - 0.3 <= t_ <= dec['t']]
+    adc_r = float(np.median(win)) if win else tl.chain_at('right', 'adc', dec['t'])
+    from rk6_thermal.ntc import NtcCircuit as _N
+    temp_r = _N().temp_from_adc(int(round(adc_r)))
+    hook = f'Sağ parmak {adc_r:.0f} okudu.\nBu, {temp_r:.0f} °C demek.'
     out_per_src = FPS * src_dt     # gercek hiz icin her kaynak kare kac kez
-    for i in src_range(touch['t'] - 1.4, rej['t'] + 2.0):
+    for i in src_range(dec['t'] - 0.4, rej['t'] + 2.2):
         img = frame(tl, imread(over[i]), wrist_at(o_t[i]), o_t[i], hook=hook)
         for _ in range(max(1, round(out_per_src))):
             emit(img)
+
+    # 2. aciklama: ayni anin gercek sayilariyla okuma zinciri
+    from rk6_thermal.ntc import NtcCircuit
+    c = NtcCircuit()
+    adc_i = int(round(adc_r))
+    v = adc_i / c.adc_max * c.adc_vref
+    edges = tl.edges
+    lv = dec['level_i']
+    nums = {'adc': adc_i, 'v': v, 'r': c.r_fixed * v / (c.supply_v - v), 'temp': c.temp_from_adc(adc_i),
+            'r_true': c.r_ntc(temp_r), 'mean': dec['temp'],
+            'edge': edges[lv - 1] if lv > 0 else edges[0], 'level': LEVEL_TR[lv],
+            'action': 'bırak, eli çek' if dec['action'] == 'reddet' else 'al, taşı'}
+    w_img = wrist_at(dec['t'])
+    for step in range(1, 7):
+        card = explain_card(step, nums, w_img)
+        for _ in range(int(FPS * (2.6 if step < 6 else 5.0))):
+            emit(card)
     n_hook = n[0]
 
     # 2. tam tur, speed kat hiz

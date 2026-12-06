@@ -151,7 +151,13 @@ Tablolar: [`rapor/sonuclar/parmak_*`](../../../rapor/sonuclar).
 
 ## Demo videosu
 
-[`video/rk6_final_demo.mp4`](../../../video/rk6_final_demo.mp4): parmak ucu sensörü sürümü, 73,9 s. Açılış B: parmaklar 85 °C'lik küpün yanında, sonra dokunuyor ve bırakıyor. Kurgu ve üretim adımları [`video/KURGU-NOTU.md`](../../../video/KURGU-NOTU.md) dosyasında. Önceki IR sürümünün videosu `video/rk6_final_demo_ir_eski.mp4` olarak duruyor.
+[`video/rk6_final_demo.mp4`](../../../video/rk6_final_demo.mp4): okuma zinciri sürümü, 89,0 s. Akış:
+1. Açılış: "Sağ parmak 107 okudu. Bu, 83 °C demek."
+2. Devre şemalı açıklama bölümü: ısı → direnç → gerilim → ADC → direnç → Beta denklemi → °C → kademe; sayılar kaydın kendisinden.
+3. Tam tur 2× hızda; panelde canlı "ADC → °C" satırı.
+4. Sonuç kartı.
+
+Kurgu ve üretim adımları [`video/KURGU-NOTU.md`](../../../video/KURGU-NOTU.md) dosyasında. Önceki sürümler `video/rk6_final_demo_parmak_v1.mp4` ve `video/rk6_final_demo_ir_eski.mp4` olarak duruyor.
 
 ```bash
 ros2 launch rk6_thermal thermal_record.launch.py   # ham kayıt: video dünyası (genel bakış kameralı, 0,4× hız) + thermal_pick + demo_recorder
