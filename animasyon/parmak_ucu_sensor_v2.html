@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>rk6 parmak ucu sıcaklık sensörü: çalışma prensibi (v2)</title>
+<style>
+:root { --text-primary:#1f1f1e; --text-secondary:#6b6a66; --text-muted:#888780; --bg:#ffffff; --bg-neutral:#f1efe8; --border:#d3d1c7; --border-strong:#b4b2a9; --sel:#e6e4dc; --t:#5f5e5a; }
+@media (prefers-color-scheme: dark) { :root { --text-primary:#ecebe6; --text-secondary:#b4b2a9; --text-muted:#888780; --bg:#1a1a19; --bg-neutral:#2a2a28; --border:#444441; --border-strong:#5f5e5a; --sel:#3a3a37; --t:#b4b2a9; } }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-primary); font-family: system-ui, "Segoe UI", sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 24px 20px 40px; }
+h1 { font-size: 20px; font-weight: 500; margin: 0 0 4px; }
+.sub { font-size: 14px; color: var(--text-secondary); margin: 0 0 18px; }
+svg .t, svg .ts, svg .th { font-family: inherit; }
+svg .ts { font-size: 12px; fill: var(--text-secondary); }
+svg .th { font-size: 14px; font-weight: 500; fill: var(--text-primary); }
+button { font: inherit; font-size: 13px; color: var(--text-primary); background: transparent; border: 0.5px solid var(--border-strong); border-radius: 8px; padding: 6px 10px; cursor: pointer; }
+button:hover { background: var(--sel); }
+input[type=range] { accent-color: #378ADD; }
+@keyframes flow { to { stroke-dashoffset: -16; } }
+@media (prefers-reduced-motion: no-preference) { .wave { animation: flow .7s linear infinite; } .wave.rev { animation-direction: reverse; } }
+.wave { stroke-dasharray: 6 10; stroke-linecap: round; }
+.card { background: var(--bg-neutral); border-radius: 8px; padding: 8px 10px; }
+.card .l { font-size: 12px; color: var(--text-secondary); }
+.card .v { font-size: 18px; font-weight: 500; margin-top: 2px; }
+.card .f { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-family: ui-monospace, Consolas, monospace; }
+.pb.on { background: var(--sel); border-color: var(--text-secondary); }
+.wrap { max-width: 560px; margin: 0 auto; }
+.step { display:grid; grid-template-columns: 22px minmax(0,1fr); gap: 8px; padding: 7px 0; border-top: 0.5px solid var(--border); font-size: 13px; }
+.step .k { color: var(--text-muted); }
+.step .e { font-family: ui-monospace, Consolas, monospace; font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+.step b { font-weight: 500; color: var(--text-primary); }
+.note { font-size: 12px; color: var(--text-muted); margin-top: 18px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<main>
+<h1>Parmak ucu sıcaklık sensörü nasıl çalışır <span style="font-size:13px;color:var(--text-muted);font-weight:400">v2</span></h1>
+<p class="sub">BLMU7619 rk6 final projesi · temaslı NTC + 5 V bölücü + 10 bit ADC. Parmağı mesafe çubuğuyla yaklaştır, nesne seç ya da otomatik demoyu başlat.</p>
+<div class="wrap">
+<svg width="100%" viewBox="0 0 680 270" role="img" style="display:block;max-height:240px"><title>Parmak ucu sensörü ve okuma devresi</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+<text class="ts" x="40" y="30">Oda 24 °C</text>
+<line x1="171" y1="60" x2="171" y2="232" stroke="var(--t)" stroke-width="0.5" stroke-dasharray="2 3"/>
+<line x1="312" y1="60" x2="312" y2="232" stroke="var(--t)" stroke-width="0.5" stroke-dasharray="4 4"/>
+<text class="ts" x="312" y="52" text-anchor="middle">20 mm: hissetme sınırı</text>
+<rect id="obj" x="40" y="90" width="130" height="130" rx="8" stroke="var(--t)" stroke-width="0.5"/>
+<text class="th" x="105" y="250" text-anchor="middle" id="objL">Ocak 85 °C</text>
+<line class="wave" id="w1" x1="174" y1="140" x2="300" y2="140" stroke-width="2"/>
+<line class="wave" id="w2" x1="174" y1="155" x2="300" y2="155" stroke-width="2"/>
+<line class="wave" id="w3" x1="174" y1="170" x2="300" y2="170" stroke-width="2"/>
+<g id="finger">
+<rect x="10" y="128" width="80" height="54" rx="4" fill="#B4B2A9" stroke="#5F5E5A" stroke-width="0.5"/>
+<rect x="90" y="128" width="40" height="18" rx="2" fill="#888780"/>
+<rect id="tip" x="0" y="133" width="12" height="44" rx="3" stroke="#854F0B" stroke-width="0.5"/>
+<text class="ts" x="45" y="118" text-anchor="middle" id="dL">d = 28 mm</text>
+<text class="ts" x="45" y="204" text-anchor="middle">NTC burada</text>
+</g>
+<text class="th" x="560" y="34" text-anchor="middle">5 V</text>
+<line x1="560" y1="42" x2="560" y2="66" stroke="var(--t)" stroke-width="1"/>
+<rect x="550" y="66" width="20" height="40" rx="2" fill="none" stroke="var(--t)" stroke-width="1"/>
+<text class="ts" x="580" y="90">10 kΩ sabit</text>
+<line x1="560" y1="106" x2="560" y2="166" stroke="var(--t)" stroke-width="1"/>
+<circle cx="560" cy="136" r="4" fill="#378ADD"/>
+<line x1="564" y1="136" x2="590" y2="136" stroke="#378ADD" stroke-width="1" marker-end="url(#a)"/>
+<text class="ts" x="596" y="132">ADC</text>
+<text class="th" x="596" y="150" id="vL">0.49 V</text>
+<rect id="ntcR" x="550" y="166" width="20" height="40" rx="2" stroke="#854F0B" stroke-width="1"/>
+<text class="ts" x="580" y="182">NTC</text>
+<text class="th" x="580" y="200" id="rL">1.09 kΩ</text>
+<line x1="560" y1="206" x2="560" y2="228" stroke="var(--t)" stroke-width="1"/>
+<line x1="546" y1="228" x2="574" y2="228" stroke="var(--t)" stroke-width="1"/>
+<line x1="551" y1="234" x2="569" y2="234" stroke="var(--t)" stroke-width="1"/>
+<line x1="556" y1="240" x2="564" y2="240" stroke="var(--t)" stroke-width="1"/>
+</svg>
+</div>
+<div style="display:flex;align-items:center;gap:12px;margin:8px 0 10px">
+<label for="ds" style="font-size:14px;color:var(--text-secondary)">Mesafe</label>
+<input type="range" id="ds" min="0" max="30" step="0.5" value="28" style="flex:1">
+<span id="dsO" style="font-size:14px;font-weight:500;min-width:62px">28 mm</span>
+<button id="demo">▶ Otomatik demo</button>
+</div>
+<div id="pres" style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px"></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px">
+<div class="card"><div class="l">1 · Parmak ucu (gerçek)</div><div class="v" id="c1">24.0 °C</div><div class="f" id="c1f">bağ: yok</div></div>
+<div class="card"><div class="l">2 · NTC direnci</div><div class="v" id="c2">10.0 kΩ</div><div class="f">10k·e^(3950(1/T−1/298))</div></div>
+<div class="card"><div class="l">3 · Düğüm gerilimi</div><div class="v" id="c3">2.50 V</div><div class="f">5 V · R/(10k+R)</div></div>
+<div class="card"><div class="l">4 · ADC sayısı (10 bit)</div><div class="v" id="c4">512</div><div class="f">V/5 · 1023, ±0.5 gürültü</div></div>
+<div class="card"><div class="l">5 · Yazılım çözümü</div><div class="v" id="c5">24.0 °C</div><div class="f">R=10k·n/(1023−n) → Beta</div></div>
+<div class="card"><div class="l">6 · Kademe ve tepki</div><div class="v" id="c6">temas yok</div><div class="f" id="c6f">karar yalnız dokununca</div></div>
+</div>
+<h2 style="font-size:16px;font-weight:500;margin:24px 0 4px">Direnç nasıl hesaplanıyor</h2>
+<p class="sub" style="margin:0 0 10px">Yazılım NTC'nin direncini ölçemez; yalnız ADC sayısını görür. Direnci bu sayıdan, iki direncin seri bağlı olmasını kullanarak bulur. Aşağıdaki sayılar o anki ADC okumasından hesaplanıyor.</p>
+<div style="display:grid;grid-template-columns:170px minmax(0,1fr);gap:18px;align-items:start">
+<svg viewBox="0 0 170 250" width="170" role="img"><title>5 V'un iki direnç arasında paylaşılması</title>
+<text class="th" x="58" y="14" text-anchor="middle">5 V</text>
+<rect id="bTop" x="40" y="22" width="36" height="95" rx="2" fill="#B4B2A9" stroke="var(--t)" stroke-width="0.5"/>
+<rect id="bBot" x="40" y="117" width="36" height="95" rx="2" fill="#EF9F27" stroke="var(--t)" stroke-width="0.5"/>
+<text class="th" x="58" y="232" text-anchor="middle">0 V</text>
+<line x1="20" y1="40" x2="20" y2="195" stroke="#378ADD" stroke-width="1.5" marker-end="url(#a2)"/>
+<text class="ts" x="14" y="120" text-anchor="end"></text>
+<text class="ts" x="8" y="215">I</text>
+<text class="ts" x="84" y="60" id="tTop1">10 kΩ</text>
+<text class="th" x="84" y="76" id="tTop2">4.48 V</text>
+<text class="ts" x="84" y="160" id="tBot1">NTC</text>
+<text class="th" x="84" y="176" id="tBot2">0.52 V</text>
+<circle id="bNode" cx="58" cy="117" r="4" fill="#378ADD"/>
+<defs><marker id="a2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5"/></marker></defs>
+</svg>
+<div>
+<div class="step"><span class="k">1</span><div>ADC sayısından düğüm gerilimi<div class="e" id="s1"></div></div></div>
+<div class="step"><span class="k">2</span><div>Kalan gerilim sabit 10 kΩ direncin üstünde<div class="e" id="s2"></div></div></div>
+<div class="step"><span class="k">3</span><div>Seri bağlı oldukları için iki dirençten aynı akım geçer<div class="e" id="s3"></div></div></div>
+<div class="step"><span class="k">4</span><div>Ohm yasası: NTC direnci = üstündeki gerilim / akım<div class="e" id="s4"></div></div></div>
+<div class="step"><span class="k">5</span><div>Kısa yol: 1–4 tek formülde, 5 V sadeleşir<div class="e" id="s5"></div></div></div>
+<div class="step"><span class="k">6</span><div>Beta denklemiyle dirençten sıcaklığa<div class="e" id="s6"></div></div></div>
+<div style="display:flex;align-items:center;gap:10px;margin-top:8px"><button id="frz">Sayıları dondur</button><span style="font-size:12px;color:var(--text-muted)">Büyük direnç = soğuk, küçük direnç = sıcak. 25 °C'de R = 10 kΩ, V = 2.50 V.</span></div>
+</div>
+</div>
+<div style="position:relative;height:130px;margin:18px 0 4px"><canvas id="cv" style="width:100%;height:130px"></canvas></div>
+<div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--text-secondary)">
+<span><span style="display:inline-block;width:14px;border-top:2px dashed #E24B4A;vertical-align:middle"></span> nesne</span>
+<span><span style="display:inline-block;width:14px;border-top:2px solid #EF9F27;vertical-align:middle"></span> parmak ucu (gerçek)</span>
+<span><span style="display:inline-block;width:14px;border-top:2px solid #378ADD;vertical-align:middle"></span> ADC'den çözülen</span>
+<span>son 20 s</span>
+</div>
+<p class="note">Kartlar 1–4 donanım tarafı (Gazebo eklentisi <code>fingertip_thermometer</code>), 5–6 yazılım tarafı (<code>ntc_converter</code>, <code>thermal_pick</code>). v2: direnç hesabı bölümü eklendi. Basitleştirmeler: tek parmak gösteriliyor (robot iki parmağın ortalamasını kullanır), kademe histerezisi yok, yakın alan kazancı açıklama amaçlı yaklaşık. Eşikler (0/15/30/50 °C) geçici varsayım; gerçek değerler <code>config/sicaklik_kademeleri.yaml</code> dosyasında.</p>
+</main>
+<script>
+const TA=24,R0=1e4,B=3950,T0=298.15,RF=1e4,VS=5,N=1023,GA=1/4,GC=1/0.15,GN=1.9*GA,H=130;
+const objs=[["Buz",-18],["İçecek",6],["Oda",24],["Sınır",31],["Kahve",42],["Ocak",85]];
+const lv=[[-1e9,"çok soğuk","reddet"],[0,"soğuk","al"],[15,"ılık","al"],[30,"sıcak","al, hızlı taşı"],[50,"çok sıcak","reddet"]];
+let frozen=false,To=85,Tt=24,d=28,demo=null,hist=[],last=performance.now(),simT=0;
+const $=i=>document.getElementById(i),pres=$("pres");
+objs.forEach(([n,t])=>{const b=document.createElement("button");b.className="pb"+(t===To?" on":"");b.textContent=n+" "+t+" °C";b.onclick=()=>{To=t;$("objL").textContent=n+" "+t+" °C";[...pres.children].forEach(x=>x.classList.remove("on"));b.classList.add("on")};pres.appendChild(b)});
+function col(t){const s=[[-20,[55,138,221]],[24,[180,178,169]],[45,[239,159,39]],[90,[226,75,74]]];for(let i=1;i<s.length;i++)if(t<=s[i][0]){const a=s[i-1],b=s[i],f=Math.max(0,(t-a[0])/(b[0]-a[0]));return"rgb("+a[1].map((v,k)=>Math.round(v+(b[1][k]-v)*f)).join(",")+")"}return"rgb(226,75,74)"}
+function g(d){return d<=1.5?GC:d<20?GN*Math.pow(1-d/20,2):0}
+$("ds").oninput=e=>{d=+e.target.value;demo=null};
+$("demo").onclick=()=>{demo=0};
+$("frz").onclick=e=>{frozen=!frozen;e.target.textContent=frozen?"Devam et":"Sayıları dondur"};
+function demoD(t){const k=[[0,28],[2.5,28],[5,10],[8,10],[9,0],[12.5,0],[14.5,28],[16,28]];if(t>=16)return null;for(let i=1;i<k.length;i++)if(t<=k[i][0]){const f=(t-k[i-1][0])/(k[i][0]-k[i-1][0]);return k[i-1][1]+(k[i][1]-k[i-1][1])*f}}
+const cv=$("cv"),cx=cv.getContext("2d");
+function draw(){const w=cv.clientWidth,h=H,dp=devicePixelRatio||1;cv.width=w*dp;cv.height=h*dp;cx.setTransform(dp,0,0,dp,0,0);const tx=getComputedStyle(document.documentElement).getPropertyValue("--text-secondary")||"#888";const y=t=>h-12-(t+25)/115*(h-22);cx.strokeStyle="rgba(128,128,128,.25)";cx.fillStyle=tx;cx.font="11px sans-serif";cx.lineWidth=0.5;[-20,0,30,50,85].forEach(t=>{cx.beginPath();cx.moveTo(34,y(t));cx.lineTo(w,y(t));cx.stroke();cx.fillText(t+"°",2,y(t)+4)});const now=hist.length?hist[hist.length-1].t:0,x=t=>34+(w-34)*(1-(now-t)/20);[["o","#E24B4A",[5,4]],["a","#EF9F27",[]],["s","#378ADD",[]]].forEach(([k,c,da])=>{cx.beginPath();cx.setLineDash(da);cx.strokeStyle=c;cx.lineWidth=k==="s"?1.2:2;hist.forEach((p,i)=>{i?cx.lineTo(x(p.t),y(p[k])):cx.moveTo(x(p.t),y(p[k]))});cx.stroke()});cx.setLineDash([])}
+function step(now){let dt=Math.min(.1,(now-last)/1000);last=now;simT+=dt;
+if(demo!==null){demo+=dt;const v=demoD(demo);if(v===null)demo=null;else{d=Math.round(v*2)/2;$("ds").value=d}}
+const gg=g(d),k=GA+gg,Te=(GA*TA+gg*To)/k;Tt=Te+(Tt-Te)*Math.exp(-k*dt);
+const TK=Tt+273.15,R=R0*Math.exp(B*(1/TK-1/T0)),V=VS*R/(RF+R);
+let n=Math.round(V/VS*N+(Math.random()-.5));n=Math.max(1,Math.min(N-1,n));
+const Rs=R0*n/(N-n),Ts=1/(1/T0+Math.log(Rs/R0)/B)-273.15,fx=172+d*7;
+$("finger").setAttribute("transform","translate("+fx+",0)");
+$("obj").setAttribute("fill",col(To));$("tip").setAttribute("fill",col(Tt));$("ntcR").setAttribute("fill",col(Tt));
+const inten=d<=1.5?1:d<20?Math.pow(1-d/20,2):0,hot=To>=Tt;
+["w1","w2","w3"].forEach(i=>{const e=$(i);e.setAttribute("x2",Math.max(175,fx-2));e.setAttribute("stroke",hot?"#E24B4A":"#378ADD");e.setAttribute("opacity",(inten*Math.min(1,Math.abs(To-Tt)/15+.15)).toFixed(2));e.classList.toggle("rev",!hot)});
+$("dL").textContent=d<=1.5?"temas":"d = "+d.toFixed(1)+" mm";$("dsO").textContent=d<=1.5?"temas":d.toFixed(1)+" mm";
+$("vL").textContent=V.toFixed(2)+" V";$("rL").textContent=R>=1e4?(R/1e3).toFixed(1)+" kΩ":(R/1e3).toFixed(2)+" kΩ";
+$("c1").textContent=Tt.toFixed(1)+" °C";$("c1f").textContent=d<=1.5?"bağ: temas (τ 0,15 s)":d<20?"bağ: yakın alan, zayıf":"bağ: yok, yalnız oda";
+$("c2").textContent=(R/1e3).toFixed(2)+" kΩ";$("c3").textContent=V.toFixed(2)+" V";$("c4").textContent=n;$("c5").textContent=Ts.toFixed(1)+" °C";
+if(!frozen){const Vn=n/N*VS,Vt=VS-Vn,I=Vt/RF,BH=190,hb=Vn/VS*BH;
+$("bTop").setAttribute("height",(BH-hb).toFixed(1));$("bBot").setAttribute("y",(22+BH-hb).toFixed(1));$("bBot").setAttribute("height",hb.toFixed(1));$("bNode").setAttribute("cy",(22+BH-hb).toFixed(1));$("bBot").setAttribute("fill",col(Ts));
+const yt=22+(BH-hb)/2,yb=22+BH-hb/2;$("tTop1").setAttribute("y",(yt-4).toFixed(0));$("tTop2").setAttribute("y",(yt+12).toFixed(0));$("tBot1").setAttribute("y",Math.min(222,yb-4).toFixed(0));$("tBot2").setAttribute("y",Math.min(238,yb+12).toFixed(0));
+$("tTop2").textContent=Vt.toFixed(2)+" V";$("tBot2").textContent=Vn.toFixed(2)+" V";
+$("s1").innerHTML="V = n / 1023 · 5 V = "+n+" / 1023 · 5 = <b>"+Vn.toFixed(3)+" V</b>";
+$("s2").innerHTML="5 V − V = 5 − "+Vn.toFixed(3)+" = <b>"+Vt.toFixed(3)+" V</b>";
+$("s3").innerHTML="I = "+Vt.toFixed(3)+" V / 10 000 Ω = <b>"+(I*1e3).toFixed(4)+" mA</b>";
+$("s4").innerHTML="R = "+Vn.toFixed(3)+" V / "+(I*1e3).toFixed(4)+" mA = <b>"+Math.round(Vn/I)+" Ω</b>";
+$("s5").innerHTML="R = 10 000 · n / (1023 − n) = 10 000 · "+n+" / "+(N-n)+" = <b>"+Math.round(Rs)+" Ω</b>";
+$("s6").innerHTML="1/T = 1/298.15 + ln("+Math.round(Rs)+"/10 000)/3950 → T = <b>"+Ts.toFixed(1)+" °C</b>";}
+if(d<=1.5){let L=lv[0];lv.forEach(x=>{if(Ts>=x[0])L=x});$("c6").textContent=L[1];$("c6f").textContent="tepki: "+L[2]}else{$("c6").textContent="temas yok";$("c6f").textContent="karar yalnız dokununca"}
+if(!hist.length||simT-hist[hist.length-1].t>.08){hist.push({t:simT,o:To,a:Tt,s:Ts});while(hist.length&&simT-hist[0].t>20)hist.shift();draw()}
+requestAnimationFrame(step)}
+requestAnimationFrame(step);
+</script>
+</body>
+</html>
