@@ -29,6 +29,7 @@ setup(
             'demo_recorder = rk6_thermal.demo_recorder:main',
             'ntc_converter = rk6_thermal.ntc_converter:main',
             'compose_video = rk6_thermal.compose_video:main',
+            'mix_audio = rk6_thermal.mix_audio:main',
         ],
     },
 )

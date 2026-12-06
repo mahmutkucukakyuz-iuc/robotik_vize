@@ -4,11 +4,12 @@ karelerine cevirir (~/rk6_video/frames/%06d.jpg). Kodlama (H.264) ffmpeg ile ayr
 
 Kurgu (A acilisi, okuma zinciri surumu; KURGU-NOTU.md):
   1. Acilis (gercek hiz, ~4 s): parmaklar 85 C'lik kupe degiyor, panel "ADC -> C"; robot birakir.
-     Yazi: "Sağ parmak <ADC> okudu." / "Bu, <T> °C demek."
-  2. Aciklama (~19 s): devre semasi (5 V - 10 kOhm - NTC - ADC) ve kayittaki gercek sayilarla
-     6 adim: isi -> direnc -> gerilim -> ADC sayisi -> direnc -> Beta denklemi -> C -> kademe.
+     Yazi: "Sağ parmak <ADC> okudu." / "Bu, <T, 1 ondalik> °C demek." Tablo yalniz bu kupu gosterir,
+     ust seritte ortalama sicaklik yazmaz (acilista tek sayi).
+  2. Aciklama (~28,5 s): devre semasi (5 V - 10 kOhm - NTC - ADC) ve kayittaki gercek sayilarla
+     6 adim (4,5 s, son adim 6 s): isi -> direnc -> gerilim -> ADC sayisi -> direnc -> Beta -> C -> kademe.
   3. Tam tur (2x hiz): 6 kup; panelde canli ADC ve cevrilen sicaklik.
-  4. Sonuc karti (7 s).
+  4. Sonuc karti (12 s).
 
 Kullanim: ros2 run rk6_thermal compose_video [--raw ~/rk6_video_raw] [--out ~/rk6_video]
 """
@@ -121,7 +122,8 @@ class Timeline:
         if k == 'start':
             return 'Görev: 6 küp. Robot her küpe insan eli gibi dokunarak sıcaklığını hissediyor'
         if k == 'approach':
-            return f'{n}: üstüne gidiliyor (parmak uzakta: nesneyi hissetmiyor)'
+            # parmak uzakta nesneyi hissetmez; panelde onceki kupten kalan isi oda sicakligina doner
+            return f'{n}: üstüne gidiliyor (uzakta; parmak önceki küpten oda sıcaklığına dönüyor)'
         if k == 'near':
             return f'{n}: parmaklar küpün iki yanında, dokunmadan'
         if k == 'touch':
@@ -231,13 +233,15 @@ def tip_panel(d, x0, y0, w, h, tl, t):
         d.line(pts, fill=col, width=3)
 
 
-def table(d, x0, y0, w, h, tl, t):
+def table(d, x0, y0, w, h, tl, t, only=None):
+    """only: yalniz bu nesnenin satiri (acilista tablo sonucu onceden gostermesin)."""
     d.rectangle([x0, y0, x0 + w, y0 + h], fill=PANEL)
     cols = [x0 + 24, x0 + 300, x0 + 470, x0 + 650, x0 + 860]
     for c, lab in zip(cols, ['Küp', 'Yanında', 'Dokununca', 'Kademe', 'Tepki']):
         d.text((c, y0 + 12), lab, font=F['small_b'], fill=DIM)
     rh = (h - 46) / 6
-    for k, r in enumerate(tl.rows(t)):
+    rows = [r for r in tl.rows(t) if only is None or r['obj'] == only]
+    for k, r in enumerate(rows):
         y = y0 + 44 + k * rh
         if r['current']:
             d.rectangle([x0 + 6, y, x0 + w - 6, y + rh - 4], fill=(48, 53, 64))
@@ -316,11 +320,11 @@ def explain_card(step, nums, wrist_img=None):
     d.text((x - 30, 850), 'GND', font=F['tab'], fill=DIM)
     if wrist_img is not None:
         paste(img, wrist_img, 60, 900, 240, 180)
-        d.text((310, 1040), 'ölçülen an: sağ parmak 85 °C küpe değiyor', font=F['small'], fill=DIM)
+        d.text((310, 1040), 'ölçülen an: sağ parmak 85 °C\'lik küpe değiyor', font=F['small'], fill=DIM)
 
     steps = [
         ('Isı → direnç', 'NTC\'nin direnci sıcaklıkla değişir: 25 °C\'de 10 kΩ, ısındıkça düşer.',
-         f'85 °C küpe değerken ≈ {nums["r_true"] / 1000:.2f} kΩ'),
+         f'85 °C\'lik küpe değen parmak {nums["temp"]:.1f} °C\'de: ≈ {nums["r_true"] / 1000:.2f} kΩ'),
         ('Direnç → gerilim', 'Gerilim bölücü:  V = 5 V · R_NTC / (10 kΩ + R_NTC)',
          f'V = {nums["v"]:.2f} V'),
         ('Gerilim → sayı', '10 bit ADC:  sayı = V / 5 V · 1023', f'sayı = {nums["adc"]}'),
@@ -345,19 +349,19 @@ def explain_card(step, nums, wrist_img=None):
     return img
 
 
-def frame(tl, over_img, wrist_img, t, tag=None, hook=None):
+def frame(tl, over_img, wrist_img, t, tag=None, hook=None, caption=None, only=None):
     img = Image.new('RGB', (W, H), BG)
     d = ImageDraw.Draw(img)
     paste(img, over_img, 0, 80, 1280, 720)
     if wrist_img is not None:
         paste(img, wrist_img, 1280, 80, 640, 480)
     d.rectangle([0, 0, W, 80], fill=(10, 11, 14))
-    d.text((24, 21), tl.caption(t), font=F['cap'], fill=TXT)
+    d.text((24, 21), caption or tl.caption(t), font=F['cap'], fill=TXT)
     d.rounded_rectangle([1292, 90, 1292 + d.textlength('bilek kamerası', font=F['small_b']) + 20, 122],
                         radius=8, fill=(10, 11, 14))
     d.text((1302, 94), 'bilek kamerası', font=F['small_b'], fill=TXT)
     tip_panel(d, 1280, 560, 640, 520, tl, t)
-    table(d, 0, 800, 1280, 280, tl, t)
+    table(d, 0, 800, 1280, 280, tl, t, only=only)
     if tag:
         tw = d.textlength(tag, font=F['tag'])
         d.rounded_rectangle([1280 - tw - 44, 96, 1280 - 16, 96 + 46], radius=10, fill=(200, 50, 40))
@@ -446,6 +450,28 @@ def main():
     def src_range(t0, t1):
         return [i for i, tt in enumerate(o_t) if t0 <= tt <= t1]
 
+    # ses isaretleri: videodaki an (s) ve olay; mix_audio bunlardan ses izini uretir
+    cues = []
+
+    def cue(kind, **kw):
+        cues.append(dict(t=round(n[0] / FPS, 3), kind=kind, **kw))
+
+    # 'touch' olayi dokunma hareketinin basladigi an; tik sesi gercek temasa (TEMAS cipi) baglanir
+    contact_on = [b['t'] for a, b in zip(tips, tips[1:]) if b['contact'] and not a['contact']]
+
+    def cue_events(t0, t1):
+        """Kayittaki (t0, t1] araligindaki olaylari o anki video zamanina isaretle."""
+        for tc in contact_on:
+            if t0 < tc <= t1:
+                cue('dokun')
+        for e in events:
+            if not t0 < e['t'] <= t1:
+                continue
+            if e['type'] == 'decision':
+                cue('reddet' if e['action'] == 'reddet' else 'karar', obj=e.get('obj'), level=e['level_i'])
+            elif e['type'] == 'released':
+                cue('birak', obj=e.get('obj'))
+
     # 1. acilis (A): hook nesnesine dokunma ani ve birakma, gercek hiz
     dec = next(e for e in events if e['type'] == 'decision' and e.get('obj') == args.hook_obj)
     rej = next((e for e in events if e['type'] == 'reject' and e.get('obj') == args.hook_obj), dec)
@@ -455,10 +481,18 @@ def main():
     adc_r = float(np.median(win)) if win else tl.chain_at('right', 'adc', dec['t'])
     from rk6_thermal.ntc import NtcCircuit as _N
     temp_r = _N().temp_from_adc(int(round(adc_r)))
-    hook = f'Sağ parmak {adc_r:.0f} okudu.\nBu, {temp_r:.0f} °C demek.'
+    # sayi panelle ayni hassasiyette (82,7); 83 yazinca acilista uc farkli sayi gorunuyordu
+    temp_txt = f'{temp_r:.1f}'.replace('.', ',')
+    hook = f'Sağ parmak {adc_r:.0f} okudu.\nBu, {temp_txt} °C demek.'
+    # ust seritte iki parmak ortalamasi (82,6) yazmasin; tablo yalniz bu kupu gostersin
+    hook_cap = f'{NAMES.get(args.hook_obj, args.hook_obj)}: {LEVEL_TR[dec["level_i"]]} → bırakıyor, elini çekiyor'
     out_per_src = FPS * src_dt     # gercek hiz icin her kaynak kare kac kez
+    t_prev = dec['t'] - 0.4 - 1e-6
     for i in src_range(dec['t'] - 0.4, rej['t'] + 2.2):
-        img = frame(tl, imread(over[i]), wrist_at(o_t[i]), o_t[i], hook=hook)
+        cue_events(t_prev, o_t[i])
+        t_prev = o_t[i]
+        img = frame(tl, imread(over[i]), wrist_at(o_t[i]), o_t[i], hook=hook, caption=hook_cap,
+                    only=args.hook_obj)
         for _ in range(max(1, round(out_per_src))):
             emit(img)
 
@@ -476,7 +510,9 @@ def main():
     w_img = wrist_at(dec['t'])
     for step in range(1, 7):
         card = explain_card(step, nums, w_img)
-        for _ in range(int(FPS * (2.6 if step < 6 else 5.0))):
+        cue('adim', step=step)
+        # her adim okunabilsin diye 4,5 s (onceden 2,6 s), son adim 6 s
+        for _ in range(int(FPS * (4.5 if step < 6 else 6.0))):
             emit(card)
     n_hook = n[0]
 
@@ -485,14 +521,20 @@ def main():
     t_end = next((e['t'] for e in events if e['type'] == 'end'), o_t[-1]) + 1.0
     step = max(1, round(args.speed / out_per_src))      # 15 Hz kaynak, 30 fps, 2x -> her kare bir kez
     rng = src_range(t_start, t_end)[::1 if out_per_src * 1 >= args.speed else step]
+    t_prev = t_start - 1e-6
     for k, i in enumerate(rng):
+        cue_events(t_prev, o_t[i])
+        t_prev = o_t[i]
         intro = 'Baştan: 6 küp, 5 kademe' if n[0] - n_hook < FPS * 2.5 else None
         emit(frame(tl, imread(over[i]), wrist_at(o_t[i]), o_t[i], tag=f'{args.speed}× hız', hook=intro))
     # 3. sonuc karti
     card = end_card(tl, t_end)
-    for _ in range(FPS * 7):
+    cue('sonuc')
+    for _ in range(FPS * 12):      # tablo + 4 satir dipnot icin 12 s (onceden 7 s)
         emit(card)
-    print(f'{n[0]} kare ({n[0] / FPS:.1f} s) -> {fdir}')
+    with open(os.path.join(out, 'cues.json'), 'w', encoding='utf-8') as f:
+        json.dump({'duration': n[0] / FPS, 'cues': cues}, f, ensure_ascii=False, indent=1)
+    print(f'{n[0]} kare ({n[0] / FPS:.1f} s) -> {fdir}; {len(cues)} ses isareti -> cues.json')
 
 
 if __name__ == '__main__':
