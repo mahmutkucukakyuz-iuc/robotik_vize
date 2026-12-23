@@ -1,0 +1,81 @@
+# Soru 1 erisim testi (2026-12-13, rk6_manipulation.ik.ik_down, dik asagi kavrama, n_sym=4)
+# 1) Izgara: satir = yaricap r [m], sutun = aci [derece] (20 derece adim).
+#    Hucre: "." = kavrama yuksekliginde (z = 0.017 m) IK yok; sayi = cozulen en yuksek yaklasma [cm];
+#    "-" = kavrama var ama yaklasma yuksekligi yok.
+aci[derece]  -140  -120  -100   -80   -60   -40   -20     0    20    40    60    80   100   120   140
+r=0.26          .     8     8     8     8     8     8     8     8     8     8     8     8     8     .
+r=0.30          .     8     8     8     8     8     8     8     8     8     8     8     8     8     .
+r=0.34          .     8     8     8     8     8     8     8     8     8     8     8     8     8     .
+
+# Uyari pozlari FK (eklem acilari [rad] -> tcp x, y, z [m])
+soguk uyari (sol): q = [1.0, 0.3, 0.6, 0, 0.7, 0] -> tcp = [0.243, 0.377, 0.488]
+sicak uyari (sag): q = [-1.0, 0.3, 0.6, 0, 0.7, 0] -> tcp = [0.242, -0.378, 0.488]
+
+# 2) Bolge (z_) ve nesne (y) yuvalari; yaw = kavrama yaw acisi [derece]
+yuva          x[m]    y[m]   r[m] aci[d] yaw[d] kavrama_ok birakma_ok yaklasma_cm
+z_soguk0    0.1880 -0.0680  0.200    -20      0       evet       evet         8.0
+z_soguk0    0.1880 -0.0680  0.200    -20     25       evet       evet         8.0
+z_soguk0    0.1880 -0.0680  0.200    -20    -25       evet       evet         8.0
+z_soguk1    0.1530 -0.1290  0.200    -40      0       evet       evet         8.0
+z_soguk1    0.1530 -0.1290  0.200    -40     25       evet       evet         8.0
+z_soguk1    0.1530 -0.1290  0.200    -40    -25       evet       evet         8.0
+z_soguk2    0.2250 -0.1300  0.260    -30      0       evet       evet         8.0
+z_soguk2    0.2250 -0.1300  0.260    -30     25       evet       evet         8.0
+z_soguk2    0.2250 -0.1300  0.260    -30    -25       evet       evet         8.0
+z_normal0   0.2000  0.0000  0.200      0      0       evet       evet         8.0
+z_normal0   0.2000  0.0000  0.200      0     25       evet       evet         8.0
+z_normal0   0.2000  0.0000  0.200      0    -25       evet       evet         8.0
+z_normal1   0.2600  0.0000  0.260      0      0       evet       evet         8.0
+z_normal1   0.2600  0.0000  0.260      0     25       evet       evet         8.0
+z_normal1   0.2600  0.0000  0.260      0    -25       evet       evet         8.0
+z_sicak0    0.1880  0.0680  0.200     20      0       evet       evet         8.0
+z_sicak0    0.1880  0.0680  0.200     20     25       evet       evet         8.0
+z_sicak0    0.1880  0.0680  0.200     20    -25       evet       evet         8.0
+z_sicak1    0.1530  0.1290  0.200     40      0       evet       evet         8.0
+z_sicak1    0.1530  0.1290  0.200     40     25       evet       evet         8.0
+z_sicak1    0.1530  0.1290  0.200     40    -25       evet       evet         8.0
+z_sicak2    0.2250  0.1300  0.260     30      0       evet       evet         8.0
+z_sicak2    0.2250  0.1300  0.260     30     25       evet       evet         8.0
+z_sicak2    0.2250  0.1300  0.260     30    -25       evet       evet         8.0
+y0         -0.1141 -0.2447  0.270   -115      0       evet       evet         8.0
+y0         -0.1141 -0.2447  0.270   -115     25       evet       evet         8.0
+y0         -0.1141 -0.2447  0.270   -115    -25       evet       evet         8.0
+y1         -0.0235 -0.2690  0.270    -95      0       evet       evet         8.0
+y1         -0.0235 -0.2690  0.270    -95     25       evet       evet         8.0
+y1         -0.0235 -0.2690  0.270    -95    -25       evet       evet         8.0
+y2          0.0699 -0.2608  0.270    -75      0       evet       evet         8.0
+y2          0.0699 -0.2608  0.270    -75     25       evet       evet         8.0
+y2          0.0699 -0.2608  0.270    -75    -25       evet       evet         8.0
+y3          0.1549 -0.2212  0.270    -55      0       evet       evet         8.0
+y3          0.1549 -0.2212  0.270    -55     25       evet       evet         8.0
+y3          0.1549 -0.2212  0.270    -55    -25       evet       evet         8.0
+y4          0.1549  0.2212  0.270     55      0       evet       evet         8.0
+y4          0.1549  0.2212  0.270     55     25       evet       evet         8.0
+y4          0.1549  0.2212  0.270     55    -25       evet       evet         8.0
+y5          0.0699  0.2608  0.270     75      0       evet       evet         8.0
+y5          0.0699  0.2608  0.270     75     25       evet       evet         8.0
+y5          0.0699  0.2608  0.270     75    -25       evet       evet         8.0
+y6         -0.0235  0.2690  0.270     95      0       evet       evet         8.0
+y6         -0.0235  0.2690  0.270     95     25       evet       evet         8.0
+y6         -0.0235  0.2690  0.270     95    -25       evet       evet         8.0
+y7         -0.1141  0.2447  0.270    115      0       evet       evet         8.0
+y7         -0.1141  0.2447  0.270    115     25       evet       evet         8.0
+y7         -0.1141  0.2447  0.270    115    -25       evet       evet         8.0
+y8         -0.0828 -0.3091  0.320   -105      0       evet       evet         8.0
+y8         -0.0828 -0.3091  0.320   -105     25       evet       evet         8.0
+y8         -0.0828 -0.3091  0.320   -105    -25       evet       evet         8.0
+y9          0.0279 -0.3188  0.320    -85      0       evet       evet         8.0
+y9          0.0279 -0.3188  0.320    -85     25       evet       evet         8.0
+y9          0.0279 -0.3188  0.320    -85    -25       evet       evet         8.0
+y10         0.1352 -0.2900  0.320    -65      0       evet       evet         8.0
+y10         0.1352 -0.2900  0.320    -65     25       evet       evet         8.0
+y10         0.1352 -0.2900  0.320    -65    -25       evet       evet         8.0
+y11         0.1352  0.2900  0.320     65      0       evet       evet         8.0
+y11         0.1352  0.2900  0.320     65     25       evet       evet         8.0
+y11         0.1352  0.2900  0.320     65    -25       evet       evet         8.0
+y12         0.0279  0.3188  0.320     85      0       evet       evet         8.0
+y12         0.0279  0.3188  0.320     85     25       evet       evet         8.0
+y12         0.0279  0.3188  0.320     85    -25       evet       evet         8.0
+y13        -0.0828  0.3091  0.320    105      0       evet       evet         8.0
+y13        -0.0828  0.3091  0.320    105     25       evet       evet         8.0
+y13        -0.0828  0.3091  0.320    105    -25       evet       evet         8.0

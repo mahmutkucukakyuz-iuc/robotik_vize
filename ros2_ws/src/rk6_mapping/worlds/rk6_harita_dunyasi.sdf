@@ -1,0 +1,319 @@
+<?xml version="1.0" ?>
+<!-- OTOMATIK URETILDI: rk6_mapping/config/ortam.yaml -> ros2 run rk6_mapping dunya_uret
+     Elle degistirmeyin; yerlesimi ortam.yaml'da degistirip yeniden uretin.
+     Soru 2 haritalama dunyasi: 5 oda + koridor + kutu/silindir engeller, tamami statik.
+     Kaynak: kendi uretimimiz. -->
+<sdf version="1.10">
+  <world name="rk6_harita">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+    <plugin filename="gz-sim-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+
+    <gravity>0 0 -9.81</gravity>
+
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>7 5 15 0 0 0</pose>
+      <diffuse>0.85 0.85 0.85 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.4 0.2 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="link">
+        <collision name="collision">
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+        </collision>
+        <visual name="visual">
+          <geometry><plane><normal>0 0 1</normal><size>40 40</size></plane></geometry>
+          <material><ambient>0.85 0.85 0.85 1</ambient><diffuse>0.85 0.85 0.85 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+
+    <model name="duvar_00">
+      <static>true</static>
+      <pose>7.0000 0.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>14.1500 0.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>14.1500 0.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="duvar_01">
+      <static>true</static>
+      <pose>7.0000 10.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>14.1500 0.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>14.1500 0.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="duvar_02">
+      <static>true</static>
+      <pose>0.0000 5.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.1500 10.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.1500 10.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="duvar_03">
+      <static>true</static>
+      <pose>14.0000 5.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.1500 10.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.1500 10.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="duvar_04">
+      <static>true</static>
+      <pose>1.0000 4.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>2.1500 0.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>2.1500 0.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="duvar_05">
+      <static>true</static>
+      <pose>6.6750 4.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>6.8000 0.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>6.8000 0.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="duvar_06">
+      <static>true</static>
+      <pose>12.6750 4.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>2.8000 0.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>2.8000 0.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="duvar_07">
+      <static>true</static>
+      <pose>0.7500 6.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.6500 0.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>1.6500 0.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="duvar_08">
+      <static>true</static>
+      <pose>4.6750 6.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>3.8000 0.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>3.8000 0.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="duvar_09">
+      <static>true</static>
+      <pose>9.4250 6.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>3.3000 0.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>3.3000 0.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="duvar_10">
+      <static>true</static>
+      <pose>13.1750 6.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.8000 0.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>1.8000 0.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="duvar_11">
+      <static>true</static>
+      <pose>6.0000 2.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.1500 4.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.1500 4.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="duvar_12">
+      <static>true</static>
+      <pose>5.0000 8.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.1500 4.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.1500 4.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="duvar_13">
+      <static>true</static>
+      <pose>9.5000 8.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.1500 4.1500 1.0000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.1500 4.1500 1.0000</size></box></geometry>
+          <material><ambient>0.75 0.72 0.65 1</ambient><diffuse>0.75 0.72 0.65 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="kutu_00">
+      <static>true</static>
+      <pose>1.5000 1.5000 0.3000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.7500 0.5500 0.6000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.7500 0.5500 0.6000</size></box></geometry>
+          <material><ambient>0.55 0.35 0.20 1</ambient><diffuse>0.55 0.35 0.20 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="kutu_01">
+      <static>true</static>
+      <pose>8.0000 1.2000 0.3500 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.0500 0.4500 0.7000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>1.0500 0.4500 0.7000</size></box></geometry>
+          <material><ambient>0.55 0.35 0.20 1</ambient><diffuse>0.55 0.35 0.20 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="kutu_02">
+      <static>true</static>
+      <pose>12.5000 2.8000 0.2500 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.6500 0.6500 0.5000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.6500 0.6500 0.5000</size></box></geometry>
+          <material><ambient>0.55 0.35 0.20 1</ambient><diffuse>0.55 0.35 0.20 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="kutu_03">
+      <static>true</static>
+      <pose>2.5000 8.6000 0.4000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.2500 0.4500 0.8000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>1.2500 0.4500 0.8000</size></box></geometry>
+          <material><ambient>0.55 0.35 0.20 1</ambient><diffuse>0.55 0.35 0.20 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="kutu_04">
+      <static>true</static>
+      <pose>8.5000 7.2000 0.2500 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>0.4500 0.4500 0.5000</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>0.4500 0.4500 0.5000</size></box></geometry>
+          <material><ambient>0.55 0.35 0.20 1</ambient><diffuse>0.55 0.35 0.20 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="kutu_05">
+      <static>true</static>
+      <pose>12.0000 8.6000 0.3750 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><box><size>1.4500 0.6500 0.7500</size></box></geometry></collision>
+        <visual name="visual">
+          <geometry><box><size>1.4500 0.6500 0.7500</size></box></geometry>
+          <material><ambient>0.55 0.35 0.20 1</ambient><diffuse>0.55 0.35 0.20 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="silindir_00">
+      <static>true</static>
+      <pose>4.5000 2.5000 0.4000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.3000</radius><length>0.8000</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.3000</radius><length>0.8000</length></cylinder></geometry>
+          <material><ambient>0.20 0.40 0.75 1</ambient><diffuse>0.20 0.40 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="silindir_01">
+      <static>true</static>
+      <pose>10.0000 1.8000 0.4000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.2500</radius><length>0.8000</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.2500</radius><length>0.8000</length></cylinder></geometry>
+          <material><ambient>0.20 0.40 0.75 1</ambient><diffuse>0.20 0.40 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="silindir_02">
+      <static>true</static>
+      <pose>7.5000 5.0000 0.5000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.2000</radius><length>1.0000</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.2000</radius><length>1.0000</length></cylinder></geometry>
+          <material><ambient>0.20 0.40 0.75 1</ambient><diffuse>0.20 0.40 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="silindir_03">
+      <static>true</static>
+      <pose>7.0000 8.5000 0.3000 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.3500</radius><length>0.6000</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.3500</radius><length>0.6000</length></cylinder></geometry>
+          <material><ambient>0.20 0.40 0.75 1</ambient><diffuse>0.20 0.40 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+    <model name="silindir_04">
+      <static>true</static>
+      <pose>10.6000 9.0000 0.4500 0 0 0</pose>
+      <link name="link">
+        <collision name="collision"><geometry><cylinder><radius>0.2000</radius><length>0.9000</length></cylinder></geometry></collision>
+        <visual name="visual">
+          <geometry><cylinder><radius>0.2000</radius><length>0.9000</length></cylinder></geometry>
+          <material><ambient>0.20 0.40 0.75 1</ambient><diffuse>0.20 0.40 0.75 1</diffuse></material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

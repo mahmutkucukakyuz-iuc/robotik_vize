@@ -1,0 +1,28 @@
+# Kesif dugumu (rk6_mapping/kesif) parametreleri. mod: 'kesif' (sinir tabanli) ya da 'rota'.
+kesif:
+  ros__parameters:
+    mod: kesif
+    # mod: rota icin ornek (koridor -> A -> B -> E -> D -> C):
+    rota: [0.0]
+    plan_cozunurluk: 0.10      # planlama izgarasi [m]
+    robot_yaricap: 0.22        # sisirme yaricapi [m] (govde yari kosegeni ~0.23)
+    temizlik_mesafesi: 0.5     # duvara bu mesafeden yakin hucrelere ek maliyet [m]
+    temizlik_agirligi: 2.0
+    min_sinir_boyu: 4          # bundan kucuk sinir kumeleri yok sayilir [hucre]
+    kazanc_agirligi: 0.05      # puan = yol [m] - agirlik * kume boyu [hucre]
+    degistirme_payi: 1.5       # yeni sinir ancak yolu bu kadar kisaysa hedef degisir [m]
+    v_max: 0.30                # [m/s]
+    w_max: 1.2                 # [rad/s]
+    ileri_bakis: 0.45          # saf takip ileri bakis mesafesi [m]
+    hedef_toleransi: 0.25      # [m]
+    dur_mesafesi: 0.30         # lazer merkezinden onde bu mesafede engel -> dur [m]
+    yeniden_plan_suresi: 2.0   # [s]
+    ilerleme_zaman_asimi: 12.0 # hedefe yaklasilamazsa kara liste [s]
+    # bakis noktasi: robot hedefe vardigi halde sinir temizlenmezse kume atilmaz, baska bir
+    # bakis noktasindan yeniden denenir (planning.choose_frontier / choose_viewpoint)
+    bakis_deneme_sayisi: 3     # kume basina en fazla deneme; sonra kume gozlenemez sayilir (1 = eski atlama kurali)
+    bakis_ayrimi: 0.8          # yeni bakis noktasi denenmis noktalara en az bu kadar uzak [m]
+    gorus_menzili: 3.5         # bakis noktasi kumeye bu mesafe icinde ve gorus hatti engelsiz [m]
+    min_gorunen: 3             # bakis noktasinin gormesi gereken en az hedef (bilinmeyen) hucre
+    maks_sure: 1500.0          # [s, sim]
+    harita_dosyasi: ''         # bos degilse kesif bitince harita buraya kaydedilir (uzantisiz)

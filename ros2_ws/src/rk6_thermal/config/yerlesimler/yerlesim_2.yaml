@@ -1,0 +1,16 @@
+# Soru 1 yerlesim 2: karisik konumlar (sicak ve soguk yan yana); sicakliklar esiklere 2-3 C yakin
+# TEK KAYNAK: nesne adi, sicakligi [C] ve konumu [m, base_link] yalniz burada. Dunya SDF,
+# sanal sensor ve karar node'u bu dosyadan okur (rk6_thermal/layout.py).
+# Siniflar (esikler 0/15/30/50 C): buz -22 C cok_soguk, dondurma -2 C cok_soguk, icecek 13 C soguk, su 17 C ilik, oda 28 C ilik, kahve 33 C sicak, corba 52 C cok_sicak, ocak 70 C cok_sicak
+ad: yerlesim_2
+ortam_c: 20.0
+kup_kenar_m: 0.03
+nesneler:
+  - {ad: buz, sicaklik_c: -22.0, x: 0.0699, y: 0.2608, yaw_deg: 10.0}  # r 0.27, 75 derece
+  - {ad: dondurma, sicaklik_c: -2.0, x: -0.1141, y: -0.2447, yaw_deg: -15.0}  # r 0.27, -115 derece
+  - {ad: icecek, sicaklik_c: 13.0, x: -0.0235, y: 0.2690, yaw_deg: 20.0}  # r 0.27, 95 derece
+  - {ad: su, sicaklik_c: 17.0, x: 0.0699, y: -0.2608, yaw_deg: 0.0}  # r 0.27, -75 derece
+  - {ad: oda, sicaklik_c: 28.0, x: -0.1141, y: 0.2447, yaw_deg: -20.0}  # r 0.27, 115 derece
+  - {ad: kahve, sicaklik_c: 33.0, x: -0.0235, y: -0.2690, yaw_deg: 5.0}  # r 0.27, -95 derece
+  - {ad: corba, sicaklik_c: 52.0, x: 0.1549, y: -0.2212, yaw_deg: 15.0}  # r 0.27, -55 derece
+  - {ad: ocak, sicaklik_c: 70.0, x: 0.1549, y: 0.2212, yaw_deg: -10.0}  # r 0.27, 55 derece

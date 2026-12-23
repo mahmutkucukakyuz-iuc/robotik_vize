@@ -45,6 +45,9 @@
   <xacro:property name="use_gripper" value="$(arg gripper)"/>
   <!-- thermal:=true ile gripper'a isi sensoru (final projesi, rk6_thermal.xacro) eklenir -->
   <xacro:arg name="thermal" default="false"/>
+  <!-- thermal_source: gazebo = Gazebo sensor eklentisi (rk6_fingertip_thermometer) parmak uclarinda;
+       node = yalniz sensor linkleri (TF), olcumu rk6_thermal/virtual_thermometer node'u yapar -->
+  <xacro:arg name="thermal_source" default="gazebo"/>
 
   <!-- ========== DH uzunluklari [m] (bilgi amacli; eklem orijinleri asagida) ========== -->
   <xacro:property name="d1" value="0.1313"/>

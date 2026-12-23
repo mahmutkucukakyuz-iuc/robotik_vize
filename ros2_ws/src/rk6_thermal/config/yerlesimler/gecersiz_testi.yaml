@@ -1,0 +1,10 @@
+# Gecersiz olcum testi (Soru 1: "algilama alaninda nesne bulunmadiginda olcumun gecersiz
+# oldugunu belirten mekanizma"). "bos" kaydi: robot oraya gider ve dokunur, ama orada nesne YOK
+# (dunyaya ve sanal sensore eklenmez). Beklenen: GECERSIZ -> bir kez tekrar -> atla.
+ad: gecersiz_testi
+ortam_c: 20.0
+kup_kenar_m: 0.03
+nesneler:
+  - {ad: icecek, sicaklik_c: 8.0, x: 0.0699, y: -0.2608, yaw_deg: 0.0}
+  - {ad: bos_yer, bos: true, x: 0.1549, y: 0.2212, yaw_deg: 0.0}
+  - {ad: corba, sicaklik_c: 60.0, x: -0.0235, y: 0.2690, yaw_deg: 0.0}

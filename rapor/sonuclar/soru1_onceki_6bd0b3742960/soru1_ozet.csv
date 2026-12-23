@@ -1,0 +1,6 @@
+run_id,yerlesim,nesne_sayisi,dogru,dogru_orani,kup_sayisi,kup_dogru,bos_hedef_sayisi,gecersiz_tespit,sure_sim_s,sure_duvar_s,alma_hata,birakma_hata,gecersiz_olcum,hareket_hatasi,limit_asimi,traceback,rk6_surec_hatasi,diger_surec_hatasi,yutulan_kapanis_istisnasi,tamamlandi,ortam_olculen_C,kod_ozeti,tarih
+1,yerlesim_1,8,8,1.0,8,8,0,0,205.51,248.35,0,0,0,0,0,0,0,2,0,True,20.026,6bd0b3742960,2026-12-13T17:34:29
+2,yerlesim_2,8,8,1.0,8,8,0,0,203.23,252.18,0,0,0,0,0,0,0,3,0,True,20.015,6bd0b3742960,2026-12-13T17:39:09
+3,yerlesim_3,8,8,1.0,8,8,0,0,203.47,255.47,0,0,0,0,0,0,0,3,0,True,20.019,6bd0b3742960,2026-12-13T17:43:52
+4,yerlesim_4,8,8,1.0,8,8,0,0,204.41,249.3,0,0,0,0,0,0,0,3,0,True,20.013,6bd0b3742960,2026-12-13T17:48:29
+5,yerlesim_5,8,8,1.0,8,8,0,0,201.63,251.01,0,0,0,0,0,0,0,2,0,True,20.03,6bd0b3742960,2026-12-13T17:53:09

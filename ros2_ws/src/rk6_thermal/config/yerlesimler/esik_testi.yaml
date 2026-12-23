@@ -1,0 +1,16 @@
+# Esik yakini testi (Soru 1 karar mekanizmasinin sinirlarini gostermek icin; degerlendirmedeki
+# yerlesim_1..5'e katilmaz). Her esigin (0 / 15 / 30 / 50 C) iki yaninda 0.5 C uzaklikta birer kup.
+# Karar node'u bu kuplerde temas kaybi duzeltmesiyle karar verir; tahmin esige 0.5 C'den yakinsa
+# olcumu 2 s ortalamaya uzatir. layout.check() burada bilerek uyari verebilir.
+ad: esik_testi
+ortam_c: 20.0
+kup_kenar_m: 0.03
+nesneler:
+  - {ad: e0_alt, sicaklik_c: -0.5, x: -0.1141, y: -0.2447, yaw_deg: 0.0}  # cok_soguk, r 0.27, -115 derece
+  - {ad: e0_ust, sicaklik_c: 0.5, x: -0.0235, y: -0.2690, yaw_deg: 0.0}   # soguk, -95 derece
+  - {ad: e15_alt, sicaklik_c: 14.5, x: 0.0699, y: -0.2608, yaw_deg: 0.0}  # soguk, -75 derece
+  - {ad: e15_ust, sicaklik_c: 15.5, x: 0.1549, y: -0.2212, yaw_deg: 0.0}  # ilik, -55 derece
+  - {ad: e30_alt, sicaklik_c: 29.5, x: 0.1549, y: 0.2212, yaw_deg: 0.0}   # ilik, 55 derece
+  - {ad: e30_ust, sicaklik_c: 30.5, x: 0.0699, y: 0.2608, yaw_deg: 0.0}   # sicak, 75 derece
+  - {ad: e50_alt, sicaklik_c: 49.5, x: -0.0235, y: 0.2690, yaw_deg: 0.0}  # sicak, 95 derece
+  - {ad: e50_ust, sicaklik_c: 50.5, x: -0.1141, y: 0.2447, yaw_deg: 0.0}  # cok_sicak, 115 derece

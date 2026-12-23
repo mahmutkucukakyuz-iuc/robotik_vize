@@ -1,0 +1,673 @@
+{
+ "ozet": {
+  "run_id": "5",
+  "yerlesim": "yerlesim_5",
+  "nesne_sayisi": 8,
+  "islenen": 8,
+  "dogru": 8,
+  "dogru_orani": 1.0,
+  "kup_sayisi": 8,
+  "kup_dogru": 8,
+  "bos_hedef_sayisi": 0,
+  "gecersiz_tespit": 0,
+  "ortam_olculen_C": 20.028,
+  "temas_kaybi_k": 0.0375,
+  "kod_ozeti": "97877287541c",
+  "tarih": "2026-12-14T08:17:17",
+  "sure_sim_s": 205.93,
+  "sure_duvar_s": 249.65,
+  "alma_hata": 0,
+  "birakma_hata": 0,
+  "gecersiz_olcum": 0,
+  "hareket_hatasi": 0,
+  "tamamlandi": true,
+  "survey_only": false
+ },
+ "nesneler": [
+  {
+   "nesne": "ocak",
+   "gercek_C": 90.0,
+   "gercek_sinif": "cok_sicak",
+   "x": -0.1141,
+   "y": -0.2447,
+   "alma_hata": 0,
+   "birakma_hata": 0,
+   "uzak_C": 20.028595025935886,
+   "yakin_C": 36.96214882586338,
+   "yakin_mm": [
+    8.5,
+    8.5
+   ],
+   "n_gecerli": 41,
+   "n_gecersiz": 12,
+   "denemeler": [
+    {
+     "n_gecerli": 41,
+     "n_gecersiz": 12,
+     "temas_mm": [
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "oturdu": true,
+   "oturma_s": 1.7000000000000028,
+   "olcum_s": 2.016000000000002,
+   "karar_pencere_s": 0.5,
+   "std_C": 0.1967424791728253,
+   "temas_mm": [
+    0.0,
+    0.0
+   ],
+   "temas_C": 87.41021964293762,
+   "tahmin_C": 90.0355136735344,
+   "karar_sinif": "cok_sicak",
+   "sinirda": false,
+   "tepki": "uyar_sicak",
+   "yer_degisimi_mm": 0.0,
+   "sonuc": "birakildi, hizla geri cekildi, sicak uyari pozu (sag)",
+   "sure_sim_s": 22.63,
+   "dogru": 1
+  },
+  {
+   "nesne": "corba",
+   "gercek_C": 58.0,
+   "gercek_sinif": "cok_sicak",
+   "x": -0.0235,
+   "y": -0.269,
+   "alma_hata": 0,
+   "birakma_hata": 0,
+   "uzak_C": 21.6944895694548,
+   "yakin_C": 29.6177910086583,
+   "yakin_mm": [
+    8.5,
+    8.5
+   ],
+   "n_gecerli": 29,
+   "n_gecersiz": 12,
+   "denemeler": [
+    {
+     "n_gecerli": 29,
+     "n_gecersiz": 12,
+     "temas_mm": [
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "oturdu": true,
+   "oturma_s": 1.3999999999999986,
+   "olcum_s": 1.4129999999999967,
+   "karar_pencere_s": 0.5,
+   "std_C": 0.04697334899309298,
+   "temas_mm": [
+    0.0,
+    0.0
+   ],
+   "temas_C": 56.59588214530415,
+   "tahmin_C": 58.02061757209704,
+   "karar_sinif": "cok_sicak",
+   "sinirda": false,
+   "tepki": "uyar_sicak",
+   "yer_degisimi_mm": 0.0,
+   "sonuc": "birakildi, hizla geri cekildi, sicak uyari pozu (sag)",
+   "sure_sim_s": 21.69,
+   "dogru": 1
+  },
+  {
+   "nesne": "kahve",
+   "gercek_C": 38.0,
+   "gercek_sinif": "sicak",
+   "x": 0.0699,
+   "y": -0.2608,
+   "alma_hata": 0,
+   "birakma_hata": 0,
+   "uzak_C": 20.959837611264813,
+   "yakin_C": 24.670440660176656,
+   "yakin_mm": [
+    8.5,
+    8.5
+   ],
+   "n_gecerli": 23,
+   "n_gecersiz": 11,
+   "denemeler": [
+    {
+     "n_gecerli": 23,
+     "n_gecersiz": 11,
+     "temas_mm": [
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "oturdu": true,
+   "oturma_s": 1.1000000000000014,
+   "olcum_s": 1.1010000000000062,
+   "karar_pencere_s": 0.5,
+   "std_C": 0.03952664772292466,
+   "temas_mm": [
+    0.0,
+    0.0
+   ],
+   "temas_C": 37.326405533428456,
+   "tahmin_C": 38.00038213118722,
+   "karar_sinif": "sicak",
+   "sinirda": false,
+   "tepki": "tasi:sicak (1.6x)",
+   "hedef_x": 0.188,
+   "hedef_y": 0.068,
+   "konum_hata_mm": 0.2,
+   "son_x": 0.18810980886410664,
+   "son_y": 0.06787861618590942,
+   "sonuc": "sicak bolgesine birakildi (0.188, 0.068)",
+   "sure_sim_s": 23.5,
+   "dogru": 1
+  },
+  {
+   "nesne": "oda",
+   "gercek_C": 28.0,
+   "gercek_sinif": "ilik",
+   "x": 0.1549,
+   "y": -0.2212,
+   "alma_hata": 0,
+   "birakma_hata": 0,
+   "uzak_C": 21.781035406046694,
+   "yakin_C": 22.358698671366838,
+   "yakin_mm": [
+    8.5,
+    8.5
+   ],
+   "n_gecerli": 21,
+   "n_gecersiz": 13,
+   "denemeler": [
+    {
+     "n_gecerli": 21,
+     "n_gecersiz": 13,
+     "temas_mm": [
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "oturdu": true,
+   "oturma_s": 1.0,
+   "olcum_s": 1.0210000000000008,
+   "karar_pencere_s": 0.5,
+   "std_C": 0.04021475446822714,
+   "temas_mm": [
+    0.0,
+    0.0
+   ],
+   "temas_C": 27.666570870633205,
+   "tahmin_C": 27.964190273737607,
+   "karar_sinif": "ilik",
+   "sinirda": false,
+   "tepki": "tasi:normal (1.0x)",
+   "hedef_x": 0.2,
+   "hedef_y": 0.0,
+   "konum_hata_mm": 0.8,
+   "son_x": 0.20003567630610117,
+   "son_y": -0.0008326465887493106,
+   "sonuc": "normal bolgesine birakildi (0.200, 0.000)",
+   "sure_sim_s": 26.67,
+   "dogru": 1
+  },
+  {
+   "nesne": "su",
+   "gercek_C": 19.0,
+   "gercek_sinif": "ilik",
+   "x": 0.1549,
+   "y": 0.2212,
+   "alma_hata": 0,
+   "birakma_hata": 0,
+   "uzak_C": 20.679331168423218,
+   "yakin_C": 19.932185568531043,
+   "yakin_mm": [
+    8.5,
+    8.5
+   ],
+   "n_gecerli": 21,
+   "n_gecersiz": 13,
+   "denemeler": [
+    {
+     "n_gecerli": 21,
+     "n_gecersiz": 13,
+     "temas_mm": [
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "oturdu": true,
+   "oturma_s": 1.0,
+   "olcum_s": 1.0080000000000098,
+   "karar_pencere_s": 0.5,
+   "std_C": 0.02581982764660426,
+   "temas_mm": [
+    0.0,
+    0.0
+   ],
+   "temas_C": 19.065419177322823,
+   "tahmin_C": 19.027928774194354,
+   "karar_sinif": "ilik",
+   "sinirda": false,
+   "tepki": "tasi:normal (1.0x)",
+   "hedef_x": 0.26,
+   "hedef_y": 0.0,
+   "konum_hata_mm": 1.1,
+   "son_x": 0.2600592772673421,
+   "son_y": -0.0010498318751477407,
+   "sonuc": "normal bolgesine birakildi (0.260, 0.000)",
+   "sure_sim_s": 26.6,
+   "dogru": 1
+  },
+  {
+   "nesne": "icecek",
+   "gercek_C": 10.0,
+   "gercek_sinif": "soguk",
+   "x": 0.0699,
+   "y": 0.2608,
+   "alma_hata": 0,
+   "birakma_hata": 0,
+   "uzak_C": 19.932181754777655,
+   "yakin_C": 17.58665391290857,
+   "yakin_mm": [
+    8.5,
+    8.5
+   ],
+   "n_gecerli": 25,
+   "n_gecersiz": 12,
+   "denemeler": [
+    {
+     "n_gecerli": 25,
+     "n_gecersiz": 12,
+     "temas_mm": [
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "oturdu": true,
+   "oturma_s": 1.1999999999999886,
+   "olcum_s": 1.2130000000000223,
+   "karar_pencere_s": 0.5,
+   "std_C": 0.029582920578858963,
+   "temas_mm": [
+    0.0,
+    0.0
+   ],
+   "temas_C": 10.417548775013922,
+   "tahmin_C": 10.04312835621108,
+   "karar_sinif": "soguk",
+   "sinirda": false,
+   "tepki": "tasi:soguk (1.0x)",
+   "hedef_x": 0.188,
+   "hedef_y": -0.068,
+   "konum_hata_mm": 0.6,
+   "son_x": 0.18809153967299294,
+   "son_y": -0.06854621582425813,
+   "sonuc": "soguk bolgesine birakildi (0.188, -0.068)",
+   "sure_sim_s": 26.43,
+   "dogru": 1
+  },
+  {
+   "nesne": "dondurma",
+   "gercek_C": -4.0,
+   "gercek_sinif": "cok_soguk",
+   "x": -0.0235,
+   "y": 0.269,
+   "alma_hata": 0,
+   "birakma_hata": 0,
+   "uzak_C": 19.32220963075817,
+   "yakin_C": 14.108366694491712,
+   "yakin_mm": [
+    8.5,
+    8.5
+   ],
+   "n_gecerli": 24,
+   "n_gecersiz": 11,
+   "denemeler": [
+    {
+     "n_gecerli": 24,
+     "n_gecersiz": 11,
+     "temas_mm": [
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "oturdu": true,
+   "oturma_s": 1.1800000000000068,
+   "olcum_s": 1.1800000000000068,
+   "karar_pencere_s": 0.5,
+   "std_C": 0.04660322231271045,
+   "temas_mm": [
+    0.0,
+    0.0
+   ],
+   "temas_C": -3.035109549982758,
+   "tahmin_C": -3.9336595139153374,
+   "karar_sinif": "cok_soguk",
+   "sinirda": false,
+   "tepki": "uyar_soguk",
+   "yer_degisimi_mm": 0.0,
+   "sonuc": "birakildi, soguk uyari pozu (sol)",
+   "sure_sim_s": 25.54,
+   "dogru": 1
+  },
+  {
+   "nesne": "buz",
+   "gercek_C": -15.0,
+   "gercek_sinif": "cok_soguk",
+   "x": -0.1141,
+   "y": 0.2447,
+   "alma_hata": 0,
+   "birakma_hata": 0,
+   "uzak_C": 19.80297029850038,
+   "yakin_C": 11.435687871989591,
+   "yakin_mm": [
+    8.5,
+    8.5
+   ],
+   "n_gecerli": 25,
+   "n_gecersiz": 11,
+   "denemeler": [
+    {
+     "n_gecerli": 25,
+     "n_gecersiz": 11,
+     "temas_mm": [
+      0.0,
+      0.0
+     ]
+    }
+   ],
+   "oturdu": true,
+   "oturma_s": 1.2220000000000084,
+   "olcum_s": 1.2220000000000084,
+   "karar_pencere_s": 0.5,
+   "std_C": 0.04974215453168833,
+   "temas_mm": [
+    0.0,
+    0.0
+   ],
+   "temas_C": -13.650387475537372,
+   "tahmin_C": -14.962519696309744,
+   "karar_sinif": "cok_soguk",
+   "sinirda": false,
+   "tepki": "uyar_soguk",
+   "yer_degisimi_mm": 0.0,
+   "sonuc": "birakildi, soguk uyari pozu (sol)",
+   "sure_sim_s": 26.13,
+   "dogru": 1
+  }
+ ],
+ "gecisler": [
+  [
+   7.355,
+   "BASLA",
+   "hazir",
+   "SEC"
+  ],
+  [
+   7.382,
+   "SEC",
+   "nesne_var",
+   "YAKLAS"
+  ],
+  [
+   19.005,
+   "YAKLAS",
+   "yaklasildi",
+   "DOKUN_OLC"
+  ],
+  [
+   21.666,
+   "DOKUN_OLC",
+   "olcum_gecerli",
+   "SINIFLANDIR"
+  ],
+  [
+   21.706,
+   "SINIFLANDIR",
+   "cok_sicak",
+   "TEPKI_SICAK_UYARI"
+  ],
+  [
+   29.995,
+   "TEPKI_SICAK_UYARI",
+   "tepki_bitti",
+   "SEC"
+  ],
+  [
+   30.01,
+   "SEC",
+   "nesne_var",
+   "YAKLAS"
+  ],
+  [
+   41.307,
+   "YAKLAS",
+   "yaklasildi",
+   "DOKUN_OLC"
+  ],
+  [
+   43.363,
+   "DOKUN_OLC",
+   "olcum_gecerli",
+   "SINIFLANDIR"
+  ],
+  [
+   43.396,
+   "SINIFLANDIR",
+   "cok_sicak",
+   "TEPKI_SICAK_UYARI"
+  ],
+  [
+   51.667,
+   "TEPKI_SICAK_UYARI",
+   "tepki_bitti",
+   "SEC"
+  ],
+  [
+   51.698,
+   "SEC",
+   "nesne_var",
+   "YAKLAS"
+  ],
+  [
+   62.8,
+   "YAKLAS",
+   "yaklasildi",
+   "DOKUN_OLC"
+  ],
+  [
+   64.501,
+   "DOKUN_OLC",
+   "olcum_gecerli",
+   "SINIFLANDIR"
+  ],
+  [
+   64.526,
+   "SINIFLANDIR",
+   "sicak",
+   "TEPKI_TASI"
+  ],
+  [
+   75.16,
+   "TEPKI_TASI",
+   "tepki_bitti",
+   "SEC"
+  ],
+  [
+   75.198,
+   "SEC",
+   "nesne_var",
+   "YAKLAS"
+  ],
+  [
+   85.966,
+   "YAKLAS",
+   "yaklasildi",
+   "DOKUN_OLC"
+  ],
+  [
+   87.671,
+   "DOKUN_OLC",
+   "olcum_gecerli",
+   "SINIFLANDIR"
+  ],
+  [
+   87.706,
+   "SINIFLANDIR",
+   "ilik",
+   "TEPKI_TASI"
+  ],
+  [
+   101.826,
+   "TEPKI_TASI",
+   "tepki_bitti",
+   "SEC"
+  ],
+  [
+   101.869,
+   "SEC",
+   "nesne_var",
+   "YAKLAS"
+  ],
+  [
+   112.591,
+   "YAKLAS",
+   "yaklasildi",
+   "DOKUN_OLC"
+  ],
+  [
+   114.258,
+   "DOKUN_OLC",
+   "olcum_gecerli",
+   "SINIFLANDIR"
+  ],
+  [
+   114.282,
+   "SINIFLANDIR",
+   "ilik",
+   "TEPKI_TASI"
+  ],
+  [
+   128.427,
+   "TEPKI_TASI",
+   "tepki_bitti",
+   "SEC"
+  ],
+  [
+   128.47,
+   "SEC",
+   "nesne_var",
+   "YAKLAS"
+  ],
+  [
+   139.316,
+   "YAKLAS",
+   "yaklasildi",
+   "DOKUN_OLC"
+  ],
+  [
+   141.213,
+   "DOKUN_OLC",
+   "olcum_gecerli",
+   "SINIFLANDIR"
+  ],
+  [
+   141.25,
+   "SINIFLANDIR",
+   "soguk",
+   "TEPKI_TASI"
+  ],
+  [
+   154.866,
+   "TEPKI_TASI",
+   "tepki_bitti",
+   "SEC"
+  ],
+  [
+   154.897,
+   "SEC",
+   "nesne_var",
+   "YAKLAS"
+  ],
+  [
+   166.446,
+   "YAKLAS",
+   "yaklasildi",
+   "DOKUN_OLC"
+  ],
+  [
+   168.23,
+   "DOKUN_OLC",
+   "olcum_gecerli",
+   "SINIFLANDIR"
+  ],
+  [
+   168.275,
+   "SINIFLANDIR",
+   "cok_soguk",
+   "TEPKI_SOGUK_UYARI"
+  ],
+  [
+   180.427,
+   "TEPKI_SOGUK_UYARI",
+   "tepki_bitti",
+   "SEC"
+  ],
+  [
+   180.441,
+   "SEC",
+   "nesne_var",
+   "YAKLAS"
+  ],
+  [
+   192.452,
+   "YAKLAS",
+   "yaklasildi",
+   "DOKUN_OLC"
+  ],
+  [
+   194.272,
+   "DOKUN_OLC",
+   "olcum_gecerli",
+   "SINIFLANDIR"
+  ],
+  [
+   194.338,
+   "SINIFLANDIR",
+   "cok_soguk",
+   "TEPKI_SOGUK_UYARI"
+  ],
+  [
+   206.547,
+   "TEPKI_SOGUK_UYARI",
+   "tepki_bitti",
+   "SEC"
+  ],
+  [
+   206.567,
+   "SEC",
+   "nesne_kalmadi",
+   "EVE_DON"
+  ],
+  [
+   211.666,
+   "EVE_DON",
+   "evde",
+   "BITTI"
+  ]
+ ],
+ "log": {
+  "limit_asimi": 0,
+  "traceback": 0,
+  "yutulan_kapanis_istisnasi": 0,
+  "rk6_surec_hatasi": 0,
+  "diger_surec_hatasi": 3,
+  "launch_durumu": "bitti",
+  "launch_duvar_s": 272.8
+ }
+}

@@ -1,0 +1,13 @@
+# Vize sonrasi ilk final surumunun 6 kupu (demo videosu: thermal_record.launch.py).
+# Soru 1 degerlendirmesi icin DEGIL (yalniz 1 soguk, 1 ilik): yerlesim_1..5 kullanilir.
+# NOT: oda (0.28, -0.10) ve sinir (0.28, 0.10) birakma bolgelerinin onunde; video kaydi icin korundu.
+ad: eski_alti_kup
+ortam_c: 20.0
+kup_kenar_m: 0.03
+nesneler:
+  - {ad: buz, sicaklik_c: -18.0, x: -0.0521, y: -0.2954, yaw_deg: 0.0}
+  - {ad: icecek, sicaklik_c: 6.0, x: 0.15, y: -0.2598, yaw_deg: 0.0}
+  - {ad: oda, sicaklik_c: 24.0, x: 0.2819, y: -0.1026, yaw_deg: 0.0}
+  - {ad: sinir, sicaklik_c: 31.0, x: 0.2819, y: 0.1026, yaw_deg: 0.0}
+  - {ad: kahve, sicaklik_c: 42.0, x: 0.15, y: 0.2598, yaw_deg: 0.0}
+  - {ad: ocak, sicaklik_c: 85.0, x: -0.0521, y: 0.2954, yaw_deg: 0.0}

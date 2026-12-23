@@ -1,0 +1,64 @@
+# Soru 2 ortami: TEK yerlesim tanimi.
+# Gazebo dunyasi (worlds/rk6_harita_dunyasi.sdf) ve gercek (ground-truth) doluluk izgarasi
+# bu dosyadan uretilir; ikisi ayrisamaz. Dunyayi degistirdikten sonra:
+#   ros2 run rk6_mapping dunya_uret        (SDF + ortam goruntusu yeniden uretilir)
+# Kaynak: kendi uretimimiz (hazir dunya kullanilmadi).
+#
+# Koordinatlar Gazebo dunya cercevesinde, metre. Bina 14 m x 10 m: ortada x boyunca
+# 2 m genisliginde bir koridor, altinda 2, ustunde 3 oda. Kapilar 1.2 m.
+# Engel yuzeyleri 0.025 m'nin tek katlarina denk getirildi: 0.05 / 0.10 / 0.20 m
+# cozunurluklu izgaralarda hucre sinirina dusmez (yuvarlama belirsizligi olmaz).
+
+dunya_adi: rk6_harita
+duvar_kalinligi: 0.15     # m; duvar orta cizgisinin iki yanina 0.075 m
+duvar_yuksekligi: 1.0     # m; lazer duzlemi (0.20 m) bunun altinda
+
+# Eksene paralel duvar orta cizgileri [x1, y1, x2, y2]. Her parca uclarindan kalinligin
+# yarisi kadar uzatilir (koseler kapanir). Kapi bosluklari parcalarin arasinda.
+duvarlar:
+  # dis duvarlar
+  - [0.0, 0.0, 14.0, 0.0]
+  - [0.0, 10.0, 14.0, 10.0]
+  - [0.0, 0.0, 0.0, 10.0]
+  - [14.0, 0.0, 14.0, 10.0]
+  # koridorun alt duvari (y = 4). Net kapi acikliklari (uzatma sonrasi, 1.2 m):
+  #   A odasi x 2.075-3.275, B odasi x 10.075-11.275
+  - [0.0, 4.0, 2.0, 4.0]
+  - [3.35, 4.0, 10.0, 4.0]
+  - [11.35, 4.0, 14.0, 4.0]
+  # koridorun ust duvari (y = 6). Net kapi acikliklari (1.2 m):
+  #   C odasi x 1.575-2.775, D odasi x 6.575-7.775, E odasi x 11.075-12.275
+  - [0.0, 6.0, 1.5, 6.0]
+  - [2.85, 6.0, 6.5, 6.0]
+  - [7.85, 6.0, 11.0, 6.0]
+  - [12.35, 6.0, 14.0, 6.0]
+  # odalari ayiran duvarlar
+  - [6.0, 0.0, 6.0, 4.0]     # A | B
+  - [5.0, 6.0, 5.0, 10.0]    # C | D
+  - [9.5, 6.0, 9.5, 10.0]    # D | E
+
+# Kutu engeller: [merkez_x, merkez_y, boy_x, boy_y, yukseklik]
+kutular:
+  - [1.5, 1.5, 0.75, 0.55, 0.6]     # A odasi: dolap
+  - [8.0, 1.2, 1.05, 0.45, 0.7]     # B odasi: tezgah
+  - [12.5, 2.8, 0.65, 0.65, 0.5]    # B odasi: sandik
+  - [2.5, 8.6, 1.25, 0.45, 0.8]     # C odasi: raf
+  - [8.5, 7.2, 0.45, 0.45, 0.5]     # D odasi: kutu
+  - [12.0, 8.6, 1.45, 0.65, 0.75]   # E odasi: masa
+
+# Silindir engeller: [merkez_x, merkez_y, yaricap, yukseklik]
+silindirler:
+  - [4.5, 2.5, 0.3, 0.8]      # A odasi
+  - [10.0, 1.8, 0.25, 0.8]    # B odasi
+  - [7.5, 5.0, 0.2, 1.0]      # koridor ortasinda kolon
+  - [7.0, 8.5, 0.35, 0.6]     # D odasi
+  - [10.6, 9.0, 0.2, 0.9]     # E odasi
+
+# Robotun baslangic pozu [x, y, yaw] (koridorun bati ucu)
+robot_baslangic: [1.0, 5.0, 0.0]
+
+# Haritanin kapsadigi alan (haritalama dugumu ve gercek izgara ayni alani kullanir)
+harita:
+  origin: [-1.0, -1.0]   # sol alt kose (m)
+  genislik: 16.0         # m
+  yukseklik: 12.0        # m

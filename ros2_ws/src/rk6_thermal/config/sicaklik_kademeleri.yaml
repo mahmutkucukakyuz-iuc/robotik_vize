@@ -1,26 +1,72 @@
-# Sicaklik kademeleri ve tepkiler (thermal_monitor ve thermal_pick ortak okur).
-# DIKKAT: Esik degerleri ve tepkiler gecici VARSAYIMDIR. Dersin gercek degerleri henuz
-# paylasilmadi; gelince yalnizca bu dosya degisir (kod degismez).
+# Sicaklik kademeleri, karar ve tepkiler (thermal_monitor ve thermal_pick ortak okur).
+# Senaryo ve esikler bizim tasarimimiz (PDF Soru 1: "senaryoyu siz belirleyeceksiniz").
+# Nesnelerin ad / sicaklik / konumu BURADA DEGIL, yerlesim dosyasinda: config/yerlesimler/*.yaml
 /**:
   ros__parameters:
-    # 5 kademe, soguktan sicaga
+    # 5 kademe, soguktan sicaga. PDF'in uc sinifi: soguk / ilik / sicak; "fazla soguk" ve
+    # "fazla sicak" ayri kademe (cok_soguk, cok_sicak).
     level_names: ["cok_soguk", "soguk", "ilik", "sicak", "cok_sicak"]
     level_labels: ["COK SOGUK", "SOGUK", "ILIK", "SICAK", "COK SICAK"]
     # 4 sinir [C]: T < 0 cok soguk | 0..15 soguk | 15..30 ilik | 30..50 sicak | T >= 50 cok sicak
     level_edges_c: [0.0, 15.0, 30.0, 50.0]
-    # Canli kademe yayininda sinir civarinda titremeyi onleyen histerezis [C]
+    # Esik etrafindaki bant genisligi [C]. thermal_monitor: canli kademe yayininda klasik
+    # histerezis (titreme olmaz). thermal_pick: karar histerezissiz verilir; tahmin bir sinira
+    # bundan yakinsa olcum 2 s ortalamaya uzatilir (koruma bandi).
     hysteresis_c: 0.5
 
-    # Kademe basina tepki (varsayim):
-    #   reddet: kavrama yok, kol geri cekilir, uyari verilir (gripper/nesne guvenligi)
-    #   al:     nesne alinir ve kademenin bolgesine birakilir
-    level_actions: ["reddet", "al", "al", "al", "reddet"]
-    # Birakma bolgesi (zone_<ad>); reddet icin bos
-    level_zones: ["", "soguk", "normal", "sicak", ""]
-    # Tasima hizi carpani (>1 hizli): sicak nesne gripper'da daha kisa sure kalsin
-    level_speed: [1.0, 1.0, 1.0, 1.6, 1.0]
+    # Algilama mesafesi (sanal sensor ile ayni): gecerli olcum = iki parmak da temasta
+    contact_distance: 0.0015    # [m] temas esigi: karar yalniz bunun altinda verilir
+    near_range: 0.02            # [m] yakin alan: 1.5..20 mm zayif etki, olcum GECERSIZ
 
-    # Birakma bolgeleri [x, y, x, y, ...] (base_link, m); bolgeye sirayla birakilir
-    zone_soguk: [0.22, -0.09]
-    zone_normal: [0.23, 0.0]
-    zone_sicak: [0.20, 0.10, 0.17, 0.17]
+    # Gurultu dayanikliligi (thermal_pick / state_machine.OlcumFiltresi)
+    avg_window_s: 0.5           # kayan pencere ortalamasi (20 Hz'de 10 ornek)
+    settle_rate: 0.15           # oturma: |dT/dt| bunun altinda [C/s]
+    settle_window_s: 0.5
+    touch_min_s: 1.0            # temastan sonra en az bu kadar bekle
+    touch_max_s: 8.0            # en fazla; gecerli ornek yoksa GECERSIZ
+    invalid_retries: 1          # GECERSIZ olcumde yeniden deneme sayisi
+    edge_window_s: 2.0          # tahmin sinira hysteresis_c'den yakinsa karar 2 s ortalamayla
+    # Temas kaybi duzeltmesi (kalibrasyon): temasli sensor dengede nesne sicakligina tam ulasmaz,
+    # T_okuma = T_ort + (1 - k)(T_nesne - T_ort). Sensor modelinde k = tau_temas / tau_ortam =
+    # 0.15 / 4.0 = 0.0375; gercek donanimda iki referans sicakliga dokunularak olculur.
+    contact_loss: 0.0375
+    ambient_c: -999.0           # oda sicakligi [C]; -999 = gorev basinda temassiz 1 s olcum
+
+    # Kademe basina tepki (durum makinesi TEPKI_* durumlari; kademe -> tepki eslemesi koddaki gecis
+    # tablosunda: rk6_thermal/state_machine.py GECISLER):
+    #   uyar_soguk: kavrama birakilir, kol SOLA "soguk uyari" pozuna kalkar, /thermal/warning
+    #   tasi:       nesne alinir, kademenin bolgesine tasinir (level_speed carpaniyla)
+    #   uyar_sicak: kavrama hemen birakilir, kol HIZLA geri cekilir, SAGA "sicak uyari" pozuna
+    #               kalkar, /thermal/warning
+    # Birakma bolgesi (zone_<ad>); uyari tepkileri icin bos
+    level_zones: ["", "soguk", "normal", "sicak", ""]
+    # Hareket hizi carpani (>1 hizli): sicak nesne gripper'da kisa kalsin, cok sicaktan hizla kacilsin
+    level_speed: [1.0, 1.0, 1.0, 1.6, 2.0]
+    # Eklem hiz siniri payi: konum komutunun tepe eklem hizi ust siniri [rad/s] (URDF siniri 2.0).
+    # Limitleyici bir kontrol adimindaki komut degisimini 2.0 rad/s x 10 ms = 0.02 rad ile sinirlar;
+    # iki simulasyon ayni anda kosarken gorev sirasinda iki kontrolcu guncellemesi arasi 10 ms
+    # yerine 19 ms'ye kadar olculdu ve 1.5 rad/s'lik komut hizi bile "out of limits" verdi (tek
+    # simulasyonda en cok 13 ms olculdu). Tepe hiz v iken limit ancak
+    # aralik > 0.02 / v oldugunda asilir: 0.8 -> 25 ms, 1.0 -> 20 ms. Uzun eklem hareketlerinde
+    # sure buna gore uzar (rk6_thermal/hiz_siniri.py).
+    joint_peak_speed_max: 0.8         # normal hareketler
+    fast_joint_peak_speed_max: 1.0    # hizli tepkiler (level_speed > 1: sicak, cok_sicak)
+    # Hareket zaman asimi. Yorunge sonucu DUVAR saatiyle beklenir, yorunge suresi ise simulasyon
+    # zamanidir; simulasyon yavasladiginda (kameralar acik video kaydinda olculen simulasyon / duvar
+    # saati orani 0.22) hareket erken iptal edilmesin diye kol ve gripper icin
+    #   zaman asimi = sure / min_sim_rate + move_timeout_margin_s
+    # min_sim_rate olculen orana gore ayarlanmaz; dayanilacak en dusuk oranin tabanidir (0 < .. <= 1).
+    min_sim_rate: 0.1
+    move_timeout_margin_s: 15.0       # [s] sabit pay (goal kabulu, sonucun iletilmesi)
+
+    # Birakma bolgeleri [x, y, x, y, ...] (base_link, m); bolgeye sirayla birakilir.
+    # Robotun on tarafinda (-45..45 derece, r 0.20..0.26); nesne yuvalari bu alanin disinda.
+    zone_soguk: [0.188, -0.068, 0.153, -0.129, 0.225, -0.13]
+    zone_normal: [0.20, 0.0, 0.26, 0.0]
+    zone_sicak: [0.188, 0.068, 0.153, 0.129, 0.225, 0.13]
+
+    # Uyari pozlari (eklem acilari, rad). Gozle ayirt edilir: soguk SOLA (+y), sicak SAGA (-y)
+    # FK: soguk tcp ~ (0.24, +0.38, 0.49) m, sicak tcp ~ (0.24, -0.38, 0.49) m
+    warn_pose_cold: [1.0, 0.3, 0.6, 0.0, 0.7, 0.0]
+    warn_pose_hot: [-1.0, 0.3, 0.6, 0.0, 0.7, 0.0]
+    warn_hold_s: 1.5            # uyari pozunda bekleme [s]

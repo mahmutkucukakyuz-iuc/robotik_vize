@@ -9,6 +9,8 @@ Calistirilanlar:
   5. ros_gz_bridge parameter_bridge (config/gz_bridge.yaml): /clock, kamera, IMU, link pozlari
   6. (istege bagli) RViz:  rviz:=true
   6b. (istege bagli) gripper isi sensoru:  thermal:=true (final projesi; bkz. rk6_thermal paketi)
+      thermal_source:=gazebo (varsayilan, Gazebo eklentisi) | node (yalniz sensor linkleri; olcum
+      rk6_thermal/virtual_thermometer node'unda)
   7. (istege bagli) rk6_control/ee_pose_publisher -> /ee_pose:  ee_pose:=true
 
 Kullanim:
@@ -64,7 +66,9 @@ def generate_launch_description():
         # thermal argumani launch aninda okunur, bu yuzden OpaqueFunction icinde.
         robot_description = xacro.process_file(
             xacro_file, mappings={'controllers_file': controllers_file,
-                                  'thermal': LaunchConfiguration('thermal').perform(context)}).toxml()
+                                  'thermal': LaunchConfiguration('thermal').perform(context),
+                                  'thermal_source': LaunchConfiguration('thermal_source').perform(context)}
+        ).toxml()
         return [Node(
             package='robot_state_publisher',
             executable='robot_state_publisher',
@@ -129,6 +133,8 @@ def generate_launch_description():
                               description='false ise Gazebo penceresi acilmaz (yalnizca sunucu)'),
         DeclareLaunchArgument('thermal', default_value='false',
                               description='Gripper isi sensoru (rk6_thermal.xacro) modele eklensin mi'),
+        DeclareLaunchArgument('thermal_source', default_value='gazebo',
+                              description='gazebo: sensor eklentisi; node: yalniz linkler (virtual_thermometer)'),
         gz_resource,
         OpaqueFunction(function=gazebo),
         OpaqueFunction(function=robot_state_publisher),

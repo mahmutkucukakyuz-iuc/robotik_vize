@@ -1,0 +1,45 @@
+# Otomatik uretildi (rk6_thermal.layout): cozulmus yerlesim
+ad: yerlesim_1_seed7
+ortam_c: 20.0
+kup_kenar_m: 0.03
+nesneler:
+- ad: buz
+  sicaklik_c: -18.0
+  x: 0.0699
+  y: 0.2608
+  yaw_deg: 12.0
+- ad: dondurma
+  sicaklik_c: -6.0
+  x: 0.0699
+  y: -0.2608
+  yaw_deg: -22.0
+- ad: icecek
+  sicaklik_c: 8.0
+  x: -0.0235
+  y: 0.269
+  yaw_deg: 7.0
+- ad: su
+  sicaklik_c: 20.0
+  x: 0.1352
+  y: -0.29
+  yaw_deg: -12.0
+- ad: oda
+  sicaklik_c: 26.0
+  x: -0.1141
+  y: -0.2447
+  yaw_deg: -23.0
+- ad: kahve
+  sicaklik_c: 40.0
+  x: -0.0235
+  y: -0.269
+  yaw_deg: -20.0
+- ad: corba
+  sicaklik_c: 60.0
+  x: -0.0828
+  y: -0.3091
+  yaw_deg: 2.0
+- ad: ocak
+  sicaklik_c: 85.0
+  x: 0.0279
+  y: 0.3188
+  yaw_deg: 1.0

@@ -3,7 +3,7 @@
 <package format="3">
   <name>rk6_thermal</name>
   <version>0.1.0</version>
-  <description>rk6 final projesi: gripper IR termometresiyle nesne sicakligini olcme, 5 kademeye siniflama ve kademeye gore tepki</description>
+  <description>rk6 final projesi Soru 1: parmak ucu temasli sicaklik sensoru (sanal sensor node'u), durum makinesiyle siniflama ve sicakliga gore tepki</description>
   <maintainer email="mahmutkucukakyuz@ogr.iuc.edu.tr">Mahmut</maintainer>
   <license>MIT</license>
 
@@ -12,13 +12,20 @@
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>python3-numpy</exec_depend>
   <exec_depend>python3-opencv</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>python3-matplotlib</exec_depend>
+  <exec_depend>python3-pil</exec_depend>
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>tf2_msgs</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
   <exec_depend>ros_gz_bridge</exec_depend>
   <exec_depend>rk6_description</exec_depend>
   <exec_depend>rk6_control</exec_depend>
   <exec_depend>rk6_manipulation</exec_depend>
-  <exec_depend>rk6_ir_thermometer</exec_depend>
+  <exec_depend>rk6_fingertip_thermometer</exec_depend>
   <test_depend>python3-pytest</test_depend>
 
   <export>

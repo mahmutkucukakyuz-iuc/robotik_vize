@@ -23,6 +23,12 @@
     /gripper_tip/<side>/contact            1 = temas var
     /gripper_tip/<side>/distance           en yakin sicakligi verilmis nesneye uzaklik [m]
 
+  Kaynak secimi (thermal_source xacro argumani, rk6.urdf.xacro):
+    gazebo : asagidaki Gazebo sensorleri + sistem eklentisi yuklenir (C++ eklenti yayinlar)
+    node   : yalniz sensor linkleri (gripper_<side>_tip_sensor) eklenir; ayni modeli ROS 2 node'u
+             rk6_thermal/virtual_thermometer calistirir (TF + nesne pozlari). Iki kaynak ayni
+             konuya ayni anda yayinlamasin diye eklenti bu kipte YUKLENMEZ.
+
   Not: onceki surumdeki temassiz IR termometre (rk6_ir_thermometer) gripper'dan cikarildi;
   paketi depoda duruyor ama kullanilmiyor.
 -->
@@ -44,6 +50,7 @@
       <xacro:small_inertial m="0.0005"/>
     </link>
 
+    <xacro:if value="${'$(arg thermal_source)' == 'gazebo'}">
     <gazebo reference="gripper_${side}_tip_sensor">
       <sensor name="tip_${side}" type="custom" gz:type="fingertip_thermometer">
         <always_on>1</always_on>
@@ -71,6 +78,7 @@
         </gz:fingertip_thermometer>
       </sensor>
     </gazebo>
+    </xacro:if>
   </xacro:macro>
 
   <!-- r0_error: her NTC'nin %1 tolerans icinde sabit hatasi (varsayim) -->
@@ -78,8 +86,10 @@
   <xacro:rk6_tip_sensor side="right" sign="-1" r0_error="-0.006"/>
 
   <!-- fingertip_thermometer sensorlerini olusturan/guncelleyen sistem -->
-  <gazebo>
-    <plugin filename="rk6_fingertip_thermometer_system" name="rk6::FingertipThermometerSystem"/>
-  </gazebo>
+  <xacro:if value="${'$(arg thermal_source)' == 'gazebo'}">
+    <gazebo>
+      <plugin filename="rk6_fingertip_thermometer_system" name="rk6::FingertipThermometerSystem"/>
+    </gazebo>
+  </xacro:if>
 
 </robot>

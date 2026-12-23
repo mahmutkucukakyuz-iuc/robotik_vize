@@ -1,0 +1,86 @@
+Type: nav_msgs/msg/OccupancyGrid
+
+Publisher count: 1
+
+Node name: haritalama
+Node namespace: /
+Topic type: nav_msgs/msg/OccupancyGrid
+Topic type hash: RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7
+Endpoint type: PUBLISHER
+GID: 01.0f.f0.2e.48.02.31.f3.00.00.00.00.00.00.14.03
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (1)
+  Durability: TRANSIENT_LOCAL
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+Subscription count: 1
+
+Node name: rk6_demo_paneli
+Node namespace: /
+Topic type: nav_msgs/msg/OccupancyGrid
+Topic type hash: RIHS01_8d348150c12913a31ee0ec170fbf25089e4745d17035792a1ba94d6f0bc0cfc7
+Endpoint type: SUBSCRIPTION
+GID: 01.0f.f0.2e.03.02.54.38.00.00.00.00.00.00.19.04
+QoS profile:
+  Reliability: RELIABLE
+  History (Depth): KEEP_LAST (1)
+  Durability: TRANSIENT_LOCAL
+  Lifespan: Infinite
+  Deadline: Infinite
+  Liveliness: AUTOMATIC
+  Liveliness lease duration: Infinite
+
+average rate: 1.937
+	min: 0.516s max: 0.516s std dev: 0.00000s window: 1
+average rate: 1.238
+	min: 0.516s max: 1.099s std dev: 0.29157s window: 2
+average rate: 1.102
+	min: 0.516s max: 1.107s std dev: 0.27681s window: 3
+average rate: 1.045
+	min: 0.516s max: 1.107s std dev: 0.25442s window: 4
+average rate: 1.009
+	min: 0.516s max: 1.128s std dev: 0.23759s window: 5
+average rate: 0.989
+	min: 0.516s max: 1.128s std dev: 0.22161s window: 6
+average rate: 0.973
+	min: 0.516s max: 1.128s std dev: 0.20903s window: 7
+average rate: 0.967
+	min: 0.516s max: 1.128s std dev: 0.19633s window: 8
+average rate: 0.961
+	min: 0.516s max: 1.128s std dev: 0.18603s window: 9
+average rate: 0.951
+	min: 0.516s max: 1.142s std dev: 0.17908s window: 10
+average rate: 0.946
+	min: 0.516s max: 1.142s std dev: 0.17198s window: 11
+average rate: 0.943
+	min: 0.516s max: 1.142s std dev: 0.16496s window: 12
+average rate: 0.940
+	min: 0.516s max: 1.142s std dev: 0.15888s window: 13
+average rate: 0.936
+	min: 0.516s max: 1.142s std dev: 0.15383s window: 14
+average rate: 0.934
+	min: 0.516s max: 1.142s std dev: 0.14903s window: 15
+average rate: 0.932
+	min: 0.516s max: 1.142s std dev: 0.14447s window: 16
+average rate: 0.930
+	min: 0.516s max: 1.142s std dev: 0.14062s window: 17
+average rate: 0.927
+	min: 0.516s max: 1.142s std dev: 0.13707s window: 18
+average rate: 0.926
+	min: 0.516s max: 1.142s std dev: 0.13365s window: 19
+average rate: 0.925
+	min: 0.516s max: 1.142s std dev: 0.13033s window: 20
+average rate: 0.926
+	min: 0.516s max: 1.142s std dev: 0.12728s window: 21
+average rate: 0.925
+	min: 0.516s max: 1.142s std dev: 0.12450s window: 22
+average rate: 0.924
+	min: 0.516s max: 1.142s std dev: 0.12184s window: 23
+average rate: 0.922
+	min: 0.516s max: 1.142s std dev: 0.11966s window: 24
+average rate: 0.922
+	min: 0.516s max: 1.142s std dev: 0.11730s window: 25

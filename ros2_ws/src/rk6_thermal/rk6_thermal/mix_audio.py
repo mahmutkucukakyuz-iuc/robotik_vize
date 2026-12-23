@@ -6,7 +6,7 @@ ya da lisansli dosya yok. Tek tek efektler de ~/rk6_video/sfx/ altina yazilir.
 Sesler (olay -> ses):
   dokun          parmak kupe degdi: notr kisa tik
   karar (kademe) kademeye gore ton: cok soguk/soguk tiz, ilik orta, sicak tok
-  reddet         cok soguk / cok sicak: cift uyari bipi
+  reddet, uyari  cok soguk / cok sicak: cift uyari bipi (uyari: /thermal/warning ani)
   birak          kup bolgeye birakildi: yumusak yerlestirme sesi
   adim           okuma zinciri aciklamasinda yeni adim: hafif arayuz tiki
   sonuc          sonuc karti: kisa kapanis akoru (do-mi-sol)
@@ -89,7 +89,7 @@ def make(cue):
         return sfx_dokun()
     if k == 'karar':
         return sfx_karar(cue['level'])
-    if k == 'reddet':
+    if k in ('reddet', 'uyari'):        # uyari: /thermal/warning yayinlandigi an (Soru 1 videosu)
         return sfx_reddet(cue['level'])
     if k == 'birak':
         return sfx_birak()

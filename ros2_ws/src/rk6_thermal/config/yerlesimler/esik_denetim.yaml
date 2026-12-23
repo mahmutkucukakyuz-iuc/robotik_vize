@@ -1,0 +1,12 @@
+# Bagimsiz denetimde eski karar yonteminin 0/6 yanlis siniflandirdigi yerlesimin aynisi (ayni
+# sicakliklar ve konumlar). Duzeltmenin Gazebo'da dogrulanmasi icin; degerlendirmeye katilmaz.
+ad: esik_denetim
+ortam_c: 20.0
+kup_kenar_m: 0.03
+nesneler:
+  - {ad: a_m1, sicaklik_c: -1.0, x: -0.1141, y: -0.2447, yaw_deg: 0.0}
+  - {ad: b_m05, sicaklik_c: -0.5, x: -0.0235, y: -0.2690, yaw_deg: 0.0}
+  - {ad: c_145, sicaklik_c: 14.5, x: 0.0699, y: -0.2608, yaw_deg: 0.0}
+  - {ad: d_305, sicaklik_c: 30.5, x: 0.1549, y: 0.2212, yaw_deg: 0.0}
+  - {ad: e_51, sicaklik_c: 51.0, x: 0.0699, y: 0.2608, yaw_deg: 0.0}
+  - {ad: f_515, sicaklik_c: 51.5, x: -0.0235, y: 0.2690, yaw_deg: 0.0}

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>rk6 canlı demo paneli</title>
+<style>
+:root{--bg:#f5f6f8;--kart:#fff;--yazi:#1b1f24;--soluk:#5f6873;--cizgi:#dde1e6;--vurgu:#b4530a;--iyi:#1f7a3a;--kotu:#b42318;--mavi:#1d5fa8}
+@media (prefers-color-scheme:dark){:root{--bg:#121418;--kart:#1b1e24;--yazi:#e7e9ec;--soluk:#9aa3ad;--cizgi:#2d323a;--vurgu:#f0a04a;--iyi:#4cc06a;--kotu:#f07060;--mavi:#6aa8f0}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--yazi);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid var(--cizgi);background:var(--kart);position:sticky;top:0;z-index:5}
+header h1{font-size:19px;margin:0}
+#durumRozet{padding:3px 10px;border-radius:99px;font-size:13px;font-weight:600;background:var(--cizgi)}
+#durumRozet.calisiyor{background:var(--iyi);color:#fff}
+.bosluk{flex:1}
+button{font:inherit;padding:7px 14px;border-radius:8px;border:1px solid var(--cizgi);background:var(--kart);color:var(--yazi);cursor:pointer}
+button.ana{background:var(--vurgu);border-color:var(--vurgu);color:#fff;font-weight:600}
+button.dur{background:var(--kotu);border-color:var(--kotu);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+main{max-width:1240px;margin:auto;padding:16px 22px 50px}
+.sekmeler{display:flex;gap:6px;margin-bottom:14px}
+.sekmeler button{border-radius:8px 8px 0 0;border-bottom:none}
+.sekmeler button.secili{background:var(--vurgu);color:#fff;border-color:var(--vurgu)}
+.izgara{display:grid;grid-template-columns:minmax(330px,1fr) minmax(330px,1fr);gap:16px}
+@media (max-width:860px){.izgara{grid-template-columns:1fr}}
+.kart{background:var(--kart);border:1px solid var(--cizgi);border-radius:12px;padding:14px 16px}
+.kart h2{font-size:16px;margin:0 0 10px}
+label{display:inline-flex;align-items:center;gap:6px;margin:3px 14px 3px 0}
+select,input[type=number]{font:inherit;padding:4px 6px;border-radius:6px;border:1px solid var(--cizgi);background:var(--bg);color:var(--yazi)}
+input[type=number]{width:78px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{border-bottom:1px solid var(--cizgi);padding:5px 6px;text-align:left}
+.sinif{font-size:12px;padding:1px 7px;border-radius:99px;color:#fff;white-space:nowrap}
+.cok_soguk{background:#1d4ed8}.soguk{background:#0ea5e9}.ilik{background:#16a34a}.sicak{background:#ea580c}.cok_sicak{background:#dc2626}.gecersiz{background:#6b7280}
+.buyuk{font-size:30px;font-weight:700}
+.soluk{color:var(--soluk);font-size:13px}
+.hata{color:var(--kotu);font-weight:600}
+.iyi{color:var(--iyi);font-weight:600}
+pre{background:var(--bg);border-radius:8px;padding:8px;font-size:12px;max-height:230px;overflow:auto;white-space:pre-wrap;margin:0}
+.ped{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,56px);gap:6px;justify-content:center;margin:10px 0;user-select:none;touch-action:none}
+.ped button{font-size:22px;padding:0}
+.ped .stop{background:var(--kotu);color:#fff;border-color:var(--kotu);font-size:14px;font-weight:700}
+.ped button.basili{background:var(--vurgu);color:#fff}
+.satir{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
+img.sonuc{width:100%;border-radius:8px;border:1px solid var(--cizgi);margin-top:8px;background:#fff}
+#mesaj{min-height:20px}
+.gizli{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>rk6 canlı demo paneli</h1>
+  <span id="durumRozet">bağlanıyor…</span>
+  <span id="calisanBilgi" class="soluk"></span>
+  <span class="bosluk"></span>
+  <button class="dur" id="durdurBtn" onclick="durdur()">Simülasyonu durdur</button>
+</header>
+<main>
+  <div id="mesaj"></div>
+  <div class="sekmeler">
+    <button id="sek1" class="secili" onclick="sekme(1)">Soru 1: sıcaklık sensörü ve karar</button>
+    <button id="sek2" onclick="sekme(2)">Soru 2: haritalama ve elle sürüş</button>
+  </div>
+
+  <!-- ===================== SORU 1 ===================== -->
+  <section id="s1">
+    <div class="izgara">
+      <div class="kart">
+        <h2>1. Senaryoyu seç</h2>
+        <div class="satir">
+          <label>Yerleşim <select id="yer" onchange="yerlesimYukle()">
+            <option>yerlesim_1</option><option>yerlesim_2</option><option>yerlesim_3</option>
+            <option>yerlesim_4</option><option>yerlesim_5</option></select></label>
+          <label><input type="checkbox" id="rastgele"> rastgele konum, tohum <input type="number" id="seed" value="7" min="0" max="9999"></label>
+        </div>
+        <div class="satir">
+          <label>Sensör <select id="sensor"><option value="node">kendi düğümümüz (virtual_thermometer)</option>
+            <option value="gazebo">Gazebo C++ eklentisi</option></select></label>
+        </div>
+        <div class="satir">
+          <label><input type="checkbox" id="pencere1" checked> Gazebo penceresi</label>
+          <label><input type="checkbox" id="kamera1" checked> bilek kamerası penceresi</label>
+        </div>
+        <p class="soluk">Küplerin sıcaklığını değiştirebilir ya da küp çıkarabilirsin; konumlar yerleşimdeki gibi kalır. Aralık <span id="aralik"></span> °C. Eşikler 0 / 15 / 30 / 50 °C.</p>
+        <table><thead><tr><th>Küp</th><th>Sıcaklık [°C]</th><th>Beklenen sınıf</th><th>Çıkar</th></tr></thead><tbody id="kupler"></tbody></table>
+        <div class="satir" style="margin-top:10px">
+          <button class="ana" id="bas1" onclick="soru1()">Soru 1'i başlat</button>
+          <button onclick="yerlesimYukle()">Sıcaklıkları sıfırla</button>
+        </div>
+      </div>
+      <div class="kart">
+        <h2>2. Simülasyonu izle</h2>
+        <p class="soluk">Robot Gazebo penceresinde çalışır. Kol küplere sırayla dokunur, ölçer, karar verir ve kademeye göre tepki verir.</p>
+        <div class="satir"><div><div class="soluk">Durum makinesi</div><div class="buyuk" id="s1durum">—</div></div></div>
+        <div class="satir">
+          <div style="min-width:150px"><div class="soluk">Sıradaki küp</div><b id="s1nesne">—</b></div>
+          <div style="min-width:150px"><div class="soluk">Parmak ucu sıcaklığı</div><b id="s1sic">—</b></div>
+          <div><div class="soluk">Ölçüm</div><b id="s1gec">—</b></div>
+        </div>
+        <div class="soluk" style="margin-top:8px">Uyarılar (/thermal/warning)</div>
+        <pre id="s1uyari">—</pre>
+        <h2 style="margin-top:12px">Kararlar</h2>
+        <table><thead><tr><th>Küp</th><th>Beklenen</th><th>Ölçülen</th><th>Karar</th><th>Eylem</th><th></th></tr></thead><tbody id="kararlar"></tbody></table>
+        <div id="s1sonuc" style="margin-top:8px"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== SORU 2 ===================== -->
+  <section id="s2" class="gizli">
+    <div class="izgara">
+      <div class="kart">
+        <h2>1. Modu seç</h2>
+        <div class="satir">
+          <label><input type="radio" name="mod" value="elle" checked onchange="modDegisti()"> Elle sürüş (PDF'in ana şartı)</label>
+          <label><input type="radio" name="mod" value="kesif" onchange="modDegisti()"> Otomatik keşif (bonus)</label>
+        </div>
+        <div class="satir">
+          <label><input type="checkbox" id="pencere2" checked> Gazebo penceresi</label>
+          <label><input type="checkbox" id="rviz" checked> RViz (harita, lazer)</label>
+          <label><input type="checkbox" id="kayit" checked> sürüşü kaydet (rosbag2)</label>
+        </div>
+        <button class="ana" id="bas2" onclick="soru2()">Soru 2'yi başlat</button>
+        <h2 style="margin-top:16px">2. Elle sür</h2>
+        <p class="soluk">Ok tuşları ya da W A S D. Tuş basılıyken gider, bırakınca durur. Boşluk: dur. Sayfa arka plana geçerse robot durur.</p>
+        <div class="ped" id="ped">
+          <span></span><button data-v="1" data-w="0">▲</button><span></span>
+          <button data-v="0" data-w="1">◀</button><button class="stop" data-v="0" data-w="0">DUR</button><button data-v="0" data-w="-1">▶</button>
+          <button data-v="0.6" data-w="1">↖</button><button data-v="-1" data-w="0">▼</button><button data-v="0.6" data-w="-1">↗</button>
+        </div>
+        <div class="satir">
+          <label>İleri hız <input type="range" id="vmax" min="0.1" max="0.5" step="0.05" value="0.3"> <span id="vmaxY">0,30</span> m/s</label>
+          <label>Dönüş <input type="range" id="wmax" min="0.3" max="1.5" step="0.1" value="0.8"> <span id="wmaxY">0,8</span> rad/s</label>
+        </div>
+        <p class="soluk">Kapılar 1,2 m, robot 0,32 m: odalara kapıdan yavaş gir, içeride yerinde bir tur dön. Engellerin arkasına da bak.</p>
+      </div>
+      <div class="kart">
+        <h2>3. Haritayı izle ve kaydet</h2>
+        <div class="satir">
+          <div style="min-width:170px"><div class="soluk">Robot (odom)</div><b id="s2poz">—</b></div>
+          <div style="min-width:170px"><div class="soluk">Haritada bilinen hücre</div><b id="s2har">—</b></div>
+          <div><div class="soluk">Komut</div><b id="s2kom">—</b></div>
+        </div>
+        <p class="soluk">Harita RViz penceresinde canlı görünür. Ara kontrol, şu anki haritayı gerçek planla karşılaştırır; açık mavi kalan yerler henüz görülmemiş bölgelerdir.</p>
+        <div class="satir">
+          <button id="araBtn" onclick="islem('ara_kontrol','deneme')">Ara kontrol</button>
+          <button id="mapBtn" onclick="islem('map_olcum','deneme')">/map yayınını ölç (30 s)</button>
+        </div>
+        <div class="satir">
+          <button id="bitirBtn" onclick="islem('turu_bitir','deneme')">Turu bitir (deneme klasörüne)</button>
+          <button id="raporBtn" class="ana" onclick="rapor()">Turu bitir ve rapora yaz</button>
+        </div>
+        <p class="soluk">"Turu bitir": haritayı kaydeder, simülasyonu kapatır (kayıt kapanır), haritayı gerçek planla ve sürüşü üç parametre ayarıyla karşılaştırır. "Rapora yaz" çıktıları depodaki <code>rapor/sonuclar/soru2_elle_*</code> ve <code>soru2_map_yayini.txt</code> dosyalarına yazar.</p>
+        <div id="islemKutu"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="kart" style="margin-top:16px">
+    <h2>Simülasyon günlüğü</h2>
+    <div class="soluk" id="oturum"></div>
+    <pre id="log">—</pre>
+  </div>
+</main>
+
+<script>
+// Windows'ta "localhost" once IPv6'yi dener ve WSL'e her istek ~2 s gecikir; 127.0.0.1'e gec
+if (location.hostname === 'localhost') location.replace(location.href.replace('//localhost', '//127.0.0.1'));
+const SINIF_AD = {cok_soguk:'ÇOK SOĞUK', soguk:'SOĞUK', ilik:'ILIK', sicak:'SICAK', cok_sicak:'ÇOK SICAK', gecersiz:'GEÇERSİZ'};
+const ESIKLER = [0, 15, 30, 50];
+let D = null, aralik = [-25, 95], kupler = [], sek = 1;
+
+function tr(x, n=1){ return (x===null||x===undefined) ? '—' : Number(x).toFixed(n).replace('.', ','); }
+function sinif(t){ if (t < 0) return 'cok_soguk'; if (t < 15) return 'soguk'; if (t < 30) return 'ilik'; if (t < 50) return 'sicak'; return 'cok_sicak'; }
+function rozet(s){ return s ? `<span class="sinif ${s}">${SINIF_AD[s]||s}</span>` : '—'; }
+function mesaj(t, hata){ document.getElementById('mesaj').innerHTML = t ? `<div class="${hata?'hata':'iyi'}">${t}</div>` : ''; }
+async function api(yol, veri){
+  const r = await fetch(yol, veri===undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(veri)});
+  const j = await r.json().catch(()=>({hata:'yanıt okunamadı'}));
+  if (!r.ok) throw new Error(j.hata || r.statusText);
+  return j;
+}
+function sekme(n){ sek = n; for (const i of [1,2]) { document.getElementById('s'+i).classList.toggle('gizli', i!==n); document.getElementById('sek'+i).classList.toggle('secili', i===n); } }
+
+// ---------------- Soru 1
+async function yerlesimYukle(){
+  try {
+    const y = await api('/api/yerlesim?ad=' + document.getElementById('yer').value);
+    aralik = y.sicaklik_araligi; kupler = y.kupler;
+    document.getElementById('aralik').textContent = `${aralik[0]} … ${aralik[1]}`;
+    document.getElementById('kupler').innerHTML = kupler.map((k,i)=>
+      `<tr><td>${k.ad}</td><td><input type="number" step="0.5" min="${aralik[0]}" max="${aralik[1]}" value="${k.sicaklik_c}" data-i="${i}" oninput="kupGuncelle(this)"></td>`+
+      `<td id="sn${i}">${rozet(k.sinif)}</td><td><input type="checkbox" id="cx${i}"></td></tr>`).join('');
+  } catch(e){ mesaj('Yerleşim okunamadı: ' + e.message, true); }
+}
+function kupGuncelle(el){
+  const i = +el.dataset.i, t = parseFloat(el.value);
+  let h = rozet(isNaN(t) ? null : sinif(t));
+  if (!isNaN(t) && ESIKLER.some(e => Math.abs(t - e) < 0.5)) h += ' <span class="soluk">eşiğe yakın</span>';
+  if (!isNaN(t) && (t < aralik[0] || t > aralik[1])) h = '<span class="hata">aralık dışı</span>';
+  document.getElementById('sn'+i).innerHTML = h;
+}
+async function soru1(){
+  const sic = {}, cikar = [];
+  document.querySelectorAll('#kupler input[type=number]').forEach(el => {
+    const k = kupler[+el.dataset.i], t = parseFloat(el.value);
+    if (t !== k.sicaklik_c) sic[k.ad] = t;
+    if (document.getElementById('cx'+el.dataset.i).checked) cikar.push(k.ad);
+  });
+  const veri = {yerlesim: document.getElementById('yer').value,
+    seed: document.getElementById('rastgele').checked ? parseInt(document.getElementById('seed').value) : -1,
+    sensor: document.getElementById('sensor').value, sicakliklar: sic, cikar: cikar,
+    pencere: document.getElementById('pencere1').checked, kamera: document.getElementById('kamera1').checked};
+  try { const r = await api('/api/soru1', veri); mesaj('Soru 1 başlatıldı. Gazebo penceresi birkaç saniyede açılır; görev yaklaşık 10 s sonra başlar.' + (r.uyarilar.length ? ' Uyarı: ' + r.uyarilar.join(' | ') : '')); }
+  catch(e){ mesaj(e.message, true); }
+}
+
+// ---------------- Soru 2
+function modDegisti(){ const elle = document.querySelector('input[name=mod]:checked').value === 'elle'; document.getElementById('kayit').checked = elle; }
+async function soru2(){
+  const veri = {mod: document.querySelector('input[name=mod]:checked').value, pencere: document.getElementById('pencere2').checked,
+    rviz: document.getElementById('rviz').checked, kayit: document.getElementById('kayit').checked};
+  try { await api('/api/soru2', veri); mesaj('Soru 2 başlatıldı. Gazebo ve RViz pencereleri birkaç saniyede açılır.'); }
+  catch(e){ mesaj(e.message, true); }
+}
+async function durdur(){
+  mesaj('Durduruluyor… (kayıt düzgün kapansın diye 20 saniyeye kadar sürebilir)');
+  try { const r = await api('/api/durdur', {}); mesaj('Durduruldu: ' + (r.notlar||[]).join('; ')); } catch(e){ mesaj(e.message, true); }
+}
+async function islem(ad, hedef, uzerine){
+  try { await api('/api/islem', {ad, hedef, uzerine_yaz: !!uzerine}); mesaj('İşlem başladı: ' + ad); }
+  catch(e){
+    if (/zaten var/.test(e.message) && confirm(e.message + '\n\nÜzerine yazılsın mı?')) return islem(ad, hedef, true);
+    mesaj(e.message, true);
+  }
+}
+async function rapor(){
+  if (!confirm('Tur bitirilecek ve sonuçlar depodaki rapor/sonuclar klasörüne yazılacak (soru2_elle_*). Önce /map yayını da rapora ölçülecek. Devam?')) return;
+  try {
+    await api('/api/islem', {ad:'map_olcum', hedef:'rapor'});
+    mesaj('/map yayını ölçülüyor (30 s); bitince tur kapanıp rapora yazılacak.');
+    const bekle = setInterval(async () => {
+      if (D && D.islem && D.islem.ad === 'map_olcum' && D.islem.durum !== 'calisiyor') { clearInterval(bekle); islem('turu_bitir', 'rapor'); }
+    }, 1000);
+  } catch(e){ mesaj(e.message, true); }
+}
+
+// ---------------- elle sürüş: basılıyken 10 Hz komut, bırakınca 0
+let surusYon = null, surusZaman = null;
+function surusGonder(){
+  if (!surusYon) return;
+  const v = surusYon[0] * parseFloat(document.getElementById('vmax').value), w = surusYon[1] * parseFloat(document.getElementById('wmax').value);
+  api('/api/surus', {v: +v.toFixed(3), w: +w.toFixed(3)}).catch(e => { mesaj(e.message, true); surusBirak(); });
+}
+function surusBasla(v, w){ surusYon = [v, w]; surusGonder(); clearInterval(surusZaman); surusZaman = setInterval(surusGonder, 100); }
+function surusBirak(){ clearInterval(surusZaman); surusZaman = null; const vardi = surusYon; surusYon = null; document.querySelectorAll('#ped button').forEach(b=>b.classList.remove('basili')); if (vardi) api('/api/surus', {v:0, w:0}).catch(()=>{}); }
+document.querySelectorAll('#ped button').forEach(b => {
+  b.addEventListener('pointerdown', e => { e.preventDefault(); b.setPointerCapture(e.pointerId); b.classList.add('basili'); surusBasla(+b.dataset.v, +b.dataset.w); });
+  for (const ev of ['pointerup','pointercancel','lostpointercapture']) b.addEventListener(ev, surusBirak);
+});
+const TUSLAR = {ArrowUp:[1,0], KeyW:[1,0], ArrowDown:[-1,0], KeyS:[-1,0], ArrowLeft:[0,1], KeyA:[0,1], ArrowRight:[0,-1], KeyD:[0,-1], KeyQ:[0.6,1], KeyE:[0.6,-1]};
+const basili = new Set();
+function tusYon(){ let v=0, w=0; for (const k of basili) { v += TUSLAR[k][0]; w += TUSLAR[k][1]; } return [Math.max(-1,Math.min(1,v)), Math.max(-1,Math.min(1,w))]; }
+document.addEventListener('keydown', e => {
+  if (sek !== 2 || e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
+  if (e.code === 'Space') { e.preventDefault(); basili.clear(); surusBirak(); return; }
+  if (!TUSLAR[e.code]) return; e.preventDefault();
+  if (!basili.has(e.code)) { basili.add(e.code); const [v,w] = tusYon(); surusBasla(v, w); }
+});
+document.addEventListener('keyup', e => { if (!TUSLAR[e.code]) return; basili.delete(e.code); if (basili.size) { const [v,w] = tusYon(); surusYon = [v,w]; } else surusBirak(); });
+window.addEventListener('blur', () => { basili.clear(); surusBirak(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { basili.clear(); surusBirak(); } });
+for (const id of ['vmax','wmax']) document.getElementById(id).addEventListener('input', e => document.getElementById(id+'Y').textContent = tr(e.target.value, id==='vmax'?2:1));
+
+// ---------------- durum
+function ciz(){
+  const c = D.calisan, calisiyor = c && c.yasiyor;
+  const r = document.getElementById('durumRozet');
+  r.textContent = calisiyor ? `çalışıyor · Soru ${c.soru}${c.mod ? ' · ' + (c.mod==='elle'?'elle sürüş':'otomatik keşif') : ''}` : 'simülasyon kapalı';
+  r.className = calisiyor ? 'calisiyor' : '';
+  document.getElementById('calisanBilgi').textContent = calisiyor ? `${Math.floor(c.sure_s/60)} dk ${c.sure_s%60} s` : (c && c.cikis_kodu!==undefined ? `son çıkış kodu ${c.cikis_kodu}` : '');
+  document.getElementById('durdurBtn').disabled = !calisiyor;
+  for (const id of ['bas1','bas2']) document.getElementById(id).disabled = !!calisiyor;
+  document.getElementById('log').textContent = c ? c.log.join('\n') : '—';
+  document.getElementById('oturum').textContent = c ? `Çıktı klasörü: ${c.oturum}` : '';
+  // Soru 1
+  const s = D.soru1;
+  document.getElementById('s1durum').textContent = s.durum || '—';
+  document.getElementById('s1nesne').textContent = s.nesne || '—';
+  document.getElementById('s1sic').textContent = s.sicaklik===null ? '—' : tr(s.sicaklik, 1) + ' °C';
+  document.getElementById('s1gec').innerHTML = s.gecerlilik ? (s.gecerli ? `<span class="iyi">GEÇERLİ</span> (${s.gecerlilik})` : `GEÇERSİZ (${s.gecerlilik})`) : '—';
+  document.getElementById('s1uyari').textContent = s.uyarilar.length ? s.uyarilar.join('\n') : '—';
+  const bek = {}; if (c && c.soru===1) for (const b of (c.beklenen||[])) bek[b.kup] = b.sinif;
+  let dogru = 0;
+  document.getElementById('kararlar').innerHTML = s.kararlar.map(k => {
+    const ok = bek[k.kup] ? bek[k.kup] === k.kademe : null; if (ok) dogru++;
+    return `<tr><td>${k.kup}</td><td>${rozet(bek[k.kup])}</td><td>${tr(k.sicaklik,1)} °C</td><td>${rozet(k.kademe)}</td><td>${k.eylem==='al'?'kendi bölgesine taşı':'dokunma, uyar'}</td><td>${ok===null?'':(ok?'<span class="iyi">✓</span>':'<span class="hata">✗</span>')}</td></tr>`; }).join('');
+  const n = c && c.soru===1 ? (c.beklenen||[]).length : 0;
+  document.getElementById('s1sonuc').innerHTML = s.kararlar.length ? `<b>${dogru} / ${s.kararlar.length} doğru</b>${n ? ` <span class="soluk">(toplam ${n} küp)</span>` : ''}${s.bitti ? ' · <span class="iyi">görev bitti</span>' : ''}` : '';
+  // Soru 2
+  const p = D.soru2.poz, h = D.soru2.harita;
+  document.getElementById('s2poz').textContent = p ? `x ${tr(p.x,2)} · y ${tr(p.y,2)} · ${p.yaw_deg}°` : '—';
+  document.getElementById('s2har').textContent = h ? `%${tr(h.bilinen_oran*100,1)} (${h.genislik}×${h.yukseklik}, ${tr(h.cozunurluk,2)} m)` : '—';
+  document.getElementById('s2kom').textContent = `v ${tr(D.surus.v,2)} · w ${tr(D.surus.w,2)}`;
+  const s2 = calisiyor && c.soru===2, elle = s2 && c.mod==='elle';
+  document.querySelectorAll('#ped button').forEach(b => b.disabled = !D.surus_izinli);
+  const islemSuruyor = D.islem && D.islem.durum === 'calisiyor';
+  document.getElementById('araBtn').disabled = !s2 || islemSuruyor;
+  document.getElementById('mapBtn').disabled = !s2 || islemSuruyor;
+  document.getElementById('bitirBtn').disabled = !elle || !c.kayit || islemSuruyor;
+  document.getElementById('raporBtn').disabled = !elle || !c.kayit || islemSuruyor;
+  const i = D.islem, k = document.getElementById('islemKutu');
+  if (!i) { k.innerHTML = ''; return; }
+  const ad = {ara_kontrol:'Ara kontrol', map_olcum:'/map yayın ölçümü', turu_bitir:'Turu bitir'}[i.ad];
+  let html = `<h2 style="margin-top:14px">${ad} (${i.hedef==='rapor'?'rapora':'deneme'}): ${i.durum==='calisiyor'?'sürüyor…':i.durum==='bitti'?'<span class="iyi">bitti</span>':'<span class="hata">hata</span>'}</h2>`;
+  html += '<ul>' + i.adimlar.map(a => `<li>${a.ad}: ${a.durum}</li>`).join('') + '</ul>';
+  if (i.hata) html += `<div class="hata">${i.hata}</div>`;
+  if (i.ozet && i.ozet.length) html += `<pre>${i.ozet.join('\n')}</pre>`;
+  if (i.durum === 'bitti') for (const f of i.dosyalar) {
+    const u = '/dosya?yol=' + encodeURIComponent(f);
+    html += f.endsWith('.png') ? `<a href="${u}" target="_blank"><img class="sonuc" src="${u}&t=${i.bitis}"></a>` : `<div><a href="${u}" target="_blank">${f.split('/').pop()}</a></div>`;
+  }
+  if (k.dataset.son !== html) { k.innerHTML = html; k.dataset.son = html; }
+}
+async function yokla(){
+  try { D = await api('/api/durum'); ciz(); }
+  catch(e){ const r = document.getElementById('durumRozet'); r.textContent = 'panel sunucusuna ulaşılamıyor'; r.className = ''; }
+  setTimeout(yokla, 500);
+}
+yerlesimYukle(); yokla();
+</script>
+</body>
+</html>

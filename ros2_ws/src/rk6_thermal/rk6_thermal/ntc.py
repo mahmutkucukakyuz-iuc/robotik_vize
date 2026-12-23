@@ -65,3 +65,12 @@ class NtcCircuit:
         lo = self.temp_from_adc(math.floor(a)) if math.floor(a) > 0 else None
         hi = self.temp_from_adc(math.floor(a) + 1) if math.floor(a) + 1 < self.adc_max else None
         return None if lo is None or hi is None else abs(hi - lo)
+
+    def reading_std_c(self, temp_c, noise_lsb=0.5):
+        """Tek sensor okumasinin bu sicakliktaki standart sapmasi [C]: ADC Gauss gurultusu
+        (noise_lsb) + nicemleme (1/12 LSB^2), ADC adiminin sicaklik karsiligiyla carpilir.
+        Olcek disinda (step_c None) None doner."""
+        step = self.step_c(temp_c)
+        if step is None:
+            return None
+        return math.sqrt(noise_lsb ** 2 + 1.0 / 12.0) * step

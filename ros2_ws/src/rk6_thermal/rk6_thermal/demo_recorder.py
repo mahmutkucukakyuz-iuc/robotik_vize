@@ -6,9 +6,13 @@ kare kare birlestirilir (kayit gercek zamandan bagimsiz; simulasyon yavaslasa da
 Cikti (out_dir, varsayilan ~/rk6_video_raw):
   overview/<ns>.jpg   genel bakis kamerasi (ad = sim zamani, ns)
   wrist/<ns>.jpg      bilek kamerasi (en fazla wrist_hz)
-  log.jsonl           {"t": sim_s, "kind": "temp"|"event"|"tip"|"chain", ...}
-                      tip: temas ve parmak-nesne uzakligi; chain: her parmagin ham ADC sayisi,
-                      NTC direnci ve cevrilen sicakligi (okuma zinciri)
+  log.jsonl           {"t": sim_s, "kind": "temp"|"event"|"tip"|"chain"|"state"|"warning"|"valid", ...}
+                      temp: iki parmak ortalamasi + variance (-1 = olcum gecersiz);
+                      tip: temas, parmak-nesne uzakligi, gecerlilik durumu (status);
+                      chain: her parmagin ham ADC sayisi, NTC direnci ve cevrilen sicakligi;
+                      state: /thermal/state (durum makinesinin o anki durumu, JSON);
+                      warning: /thermal/warning metni;
+                      valid: /gripper_temperature/valid ve /status (yalniz degistiginde)
 """
 import json
 import os
@@ -18,9 +22,11 @@ import cv2
 import rclpy
 from cv_bridge import CvBridge
 from rclpy.node import Node
-from rclpy.qos import QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from sensor_msgs.msg import Image, Temperature
-from std_msgs.msg import Float64, String
+from std_msgs.msg import Bool, Float64, String
+
+from rk6_thermal.ros_util import spin_until_shutdown
 
 
 def stamp_s(msg):
@@ -54,6 +60,14 @@ class DemoRecorder(Node):
             for key in ('adc', 'ntc_ohm', 'temperature'):
                 self.create_subscription(Float64, f'/gripper_tip/{side}/{key}', self._chain(side, key),
                                          qos_profile_sensor_data)
+        # durum makinesi (latched yayinci: TRANSIENT_LOCAL), uyarilar, olcum gecerliligi
+        latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL)
+        self.create_subscription(String, '/thermal/state', self.on_state, latched)
+        self.create_subscription(String, '/thermal/warning', self.on_warning, 10)
+        self.valid = None
+        self.status = None
+        self.create_subscription(Bool, '/gripper_temperature/valid', self.on_valid, 10)
+        self.create_subscription(String, '/gripper_temperature/status', self.on_status, 10)
         self.create_timer(10.0, lambda: self.get_logger().info(f'{self.n_over} genel bakis karesi'))
         self.get_logger().info(f'kayit: {self.out}')
 
@@ -79,7 +93,31 @@ class DemoRecorder(Node):
             self._save(msg, 'wrist')
 
     def on_temp(self, msg):
-        self._write({'t': stamp_s(msg), 'kind': 'temp', 'value': msg.temperature})
+        self._write({'t': stamp_s(msg), 'kind': 'temp', 'value': msg.temperature, 'var': msg.variance})
+
+    def _now(self):
+        return self.get_clock().now().nanoseconds * 1e-9
+
+    def on_state(self, msg):
+        rec = json.loads(msg.data)
+        self._write({'t': self._now(), 'kind': 'state', 'state': rec.get('durum'), 'obj': rec.get('nesne'),
+                     't_pub': rec.get('t')})
+
+    def on_warning(self, msg):
+        self._write({'t': self._now(), 'kind': 'warning', 'text': msg.data})
+
+    def _valid_rec(self):
+        self._write({'t': self._now(), 'kind': 'valid', 'valid': self.valid, 'status': self.status})
+
+    def on_valid(self, msg):
+        if msg.data != self.valid:
+            self.valid = msg.data
+            self._valid_rec()
+
+    def on_status(self, msg):
+        if msg.data != self.status:
+            self.status = msg.data
+            self._valid_rec()
 
     def _chain(self, side, key):
         def cb(msg):
@@ -91,7 +129,8 @@ class DemoRecorder(Node):
         rec = json.loads(msg.data)
         self._write({'t': rec['t'], 'kind': 'tip', 'contact': rec['contact'],
                      'dl': rec['left']['distance'], 'dr': rec['right']['distance'],
-                     'cl': rec['left']['contact'], 'cr': rec['right']['contact']})
+                     'cl': rec['left']['contact'], 'cr': rec['right']['contact'],
+                     'valid': rec.get('valid'), 'status': rec.get('status')})
 
     def on_event(self, msg):
         t = self.get_clock().now().nanoseconds * 1e-9
@@ -105,14 +144,12 @@ def main(args=None):
     rclpy.init(args=args)
     node = DemoRecorder()
     try:
-        rclpy.spin(node)
-    except KeyboardInterrupt:
-        pass
+        # Kapanista (SIGINT) baglam, spin bekleme kumesini kurarken kapanmis olabilir; rclpy o zaman
+        # KeyboardInterrupt yerine "RCLError: failed to initialize wait set ... context is not valid"
+        # firlatir. spin_until_shutdown bunu kapanis sayar; baglam gecerliyken gelen hata yine cikar.
+        spin_until_shutdown(node)
     finally:
-        node.log.close()
-        node.destroy_node()
-        if rclpy.ok():
-            rclpy.shutdown()
+        node.log.close()        # node yok edildikten sonra: artik hicbir callback yazmaz
 
 
 if __name__ == '__main__':

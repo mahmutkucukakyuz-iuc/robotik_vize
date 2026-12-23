@@ -20,6 +20,7 @@ from rclpy.qos import qos_profile_sensor_data
 from std_msgs.msg import Float64
 
 from rk6_thermal.ntc import NtcCircuit
+from rk6_thermal.ros_util import spin_until_shutdown
 
 
 class NtcConverter(Node):
@@ -63,15 +64,7 @@ class NtcConverter(Node):
 
 def main(args=None):
     rclpy.init(args=args)
-    node = NtcConverter()
-    try:
-        rclpy.spin(node)
-    except KeyboardInterrupt:
-        pass
-    finally:
-        node.destroy_node()
-        if rclpy.ok():
-            rclpy.shutdown()
+    spin_until_shutdown(NtcConverter())
 
 
 if __name__ == '__main__':

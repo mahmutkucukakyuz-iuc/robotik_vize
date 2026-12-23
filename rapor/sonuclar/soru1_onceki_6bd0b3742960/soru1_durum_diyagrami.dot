@@ -1,0 +1,44 @@
+digraph durum_makinesi {
+  rankdir=TB; nodesep=0.45; ranksep=0.5;
+  node [shape=box, style="rounded,filled", fillcolor="#ffffff", fontname="Helvetica", fontsize=11];
+  edge [fontname="Helvetica", fontsize=9, color="#555555"];
+  baslangic [shape=circle, label="", width=0.2, style=filled, fillcolor=black];
+  bitis [shape=doublecircle, label="", width=0.15, style=filled, fillcolor=black];
+  BASLA [label="BASLA\nkontrolculer bekleniyor", fillcolor="#ffffff"];
+  SEC [label="SEC\nsiradaki nesne (aci sirasi)", fillcolor="#ffffff"];
+  YAKLAS [label="YAKLAS\nustune git, parmaklar acik\nnesnenin iki yanina in", fillcolor="#ffffff"];
+  DOKUN_OLC [label="DOKUN_OLC\ngripper kapanir; yalniz GECERLI (iki parmak\ntemasta) ornekler, 0.5 s kayan ortalama,\noturma |dT/dt| < 0.15 C/s (sinirdaysa 2 s)", fillcolor="#ede7f6"];
+  GECERSIZ [label="GECERSIZ\nalgilama alaninda nesne yok\n(olcum gecersiz)", fillcolor="#fff3cd"];
+  SINIFLANDIR [label="SINIFLANDIR\ntemas kaybi duzeltmesi\n+ esiklerle kademe (0/15/30/50 C)", fillcolor="#ede7f6"];
+  TEPKI_TASI [label="TEPKI_TASI\nsoguk -> soguk bolge (1.0x)\nilik -> normal bolge (1.0x)\nsicak -> sicak bolge (1.6x hizli)", fillcolor="#dff0d8"];
+  TEPKI_SOGUK_UYARI [label="TEPKI_SOGUK_UYARI\nbirak, kol SOLA soguk uyari\npozu, /thermal/warning", fillcolor="#d9e8fb"];
+  TEPKI_SICAK_UYARI [label="TEPKI_SICAK_UYARI\nbirak, HIZLA geri cekil, kol SAGA\nsicak uyari pozu, /thermal/warning", fillcolor="#f9d6d5"];
+  HATA [label="HATA\nnesneyi guvenle birak", fillcolor="#eeeeee"];
+  EVE_DON [label="EVE_DON\nhome pozu", fillcolor="#ffffff"];
+  BITTI [label="BITTI\nsonuclar yazildi", fillcolor="#ffffff"];
+  baslangic -> BASLA;
+  BASLA -> SEC [label="hazir"];
+  BASLA -> BITTI [label="hazir_degil"];
+  SEC -> YAKLAS [label="nesne_var"];
+  SEC -> EVE_DON [label="nesne_kalmadi"];
+  YAKLAS -> DOKUN_OLC [label="yaklasildi"];
+  YAKLAS -> HATA [label="hareket_hatasi", style=dashed];
+  DOKUN_OLC -> SINIFLANDIR [label="olcum_gecerli"];
+  DOKUN_OLC -> GECERSIZ [label="olcum_gecersiz", style=dashed];
+  DOKUN_OLC -> HATA [label="hareket_hatasi", style=dashed];
+  GECERSIZ -> YAKLAS [label="tekrar_dene", style=dashed];
+  GECERSIZ -> SEC [label="atla", style=dashed];
+  SINIFLANDIR -> TEPKI_SOGUK_UYARI [label="cok_soguk"];
+  SINIFLANDIR -> TEPKI_TASI [label="soguk | ilik | sicak"];
+  SINIFLANDIR -> TEPKI_SICAK_UYARI [label="cok_sicak"];
+  TEPKI_TASI -> SEC [label="tepki_bitti"];
+  TEPKI_TASI -> HATA [label="hareket_hatasi", style=dashed];
+  TEPKI_SOGUK_UYARI -> SEC [label="tepki_bitti"];
+  TEPKI_SOGUK_UYARI -> HATA [label="hareket_hatasi", style=dashed];
+  TEPKI_SICAK_UYARI -> SEC [label="tepki_bitti"];
+  TEPKI_SICAK_UYARI -> HATA [label="hareket_hatasi", style=dashed];
+  HATA -> SEC [label="atla"];
+  EVE_DON -> BITTI [label="evde"];
+  BITTI -> bitis;
+  { rank=same; TEPKI_SOGUK_UYARI; TEPKI_TASI; TEPKI_SICAK_UYARI; }
+}

@@ -1,4 +1,4 @@
-# Yalnizca video kaydi: genel bakis kamerasi (rk6_thermal_video_world.sdf)
+# Yalnizca video kaydi: genel bakis kamerasi (yerlesimden uretilen dunya, video:=true)
 - ros_topic_name: "/overview_camera/image_raw"
   gz_topic_name: "/overview_camera/image"
   ros_type_name: "sensor_msgs/msg/Image"

@@ -1,0 +1,11 @@
+# ros2 run rk6_mapping lazer_dogrula_bag --bag ~/rt_q2_bags/k5   (2026-12-13)
+bag /home/oflu/rt_q2_bags/k5: islenen tarama 3490 (pozu bulunamayan 0), isin 5025600, iki tarafi da sonlu karsilastirilan 5022439
+ham: hatasi > 0.5 m olan 16825 (0.00335); bunlarin 10473'i ek-yeri isinlarinda [180, 540, 900, 1260] (oran 0.6225)
+en cok hata veren isinlar (indeks: sayi): #540: 2896, #1260: 2743, #180: 2497, #900: 2337, #1141: 93, #741: 38, #562: 37, #771: 22
+ek-yeri maskesi + siyirma filtresi 10 der: atilan isin 63009 (0.0125); kalan hatasi > 0.5 m olan 5709 (0.00115), en buyuk kalan hata 10.727 m
+
+# ros2 run rk6_mapping lazer_dogrula_bag --bag ~/rt_q2_bags/k3   (2026-12-13)
+bag /home/oflu/rt_q2_bags/k3: islenen tarama 4564 (pozu bulunamayan 0), isin 6572160, iki tarafi da sonlu karsilastirilan 6570629
+ham: hatasi > 0.5 m olan 21061 (0.00321); bunlarin 13841'i ek-yeri isinlarinda [180, 540, 900, 1260] (oran 0.6572)
+en cok hata veren isinlar (indeks: sayi): #1260: 3748, #540: 3409, #900: 3352, #180: 3332, #508: 320, #562: 42, #741: 36, #759: 26
+ek-yeri maskesi + siyirma filtresi 10 der: atilan isin 61420 (0.0093); kalan hatasi > 0.5 m olan 6582 (0.00101), en buyuk kalan hata 11.150 m
