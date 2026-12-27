@@ -14,9 +14,9 @@ Paket: [`rk6_thermal`](ros2_ws/src/rk6_thermal) (ayrıntı: [`ros2_ws/src/rk6_th
 
 ## Soru 2: 2B doluluk ızgarası haritalama
 
-Paket: [`rk6_mapping`](ros2_ws/src/rk6_mapping) (ayrıntı: [`ros2_ws/src/rk6_mapping/README.md`](ros2_ws/src/rk6_mapping/README.md)). Diferansiyel sürüşlü bir robot, rastgele gürültüsü olmayan lazer ve gerçek poz odometrisiyle çok odalı bir Gazebo dünyasında elle (teleop) sürülür. Kendi yazdığımız log-odds doluluk ızgarası `/map`'e yayınlanır; harita nav2 biçiminde kaydedilip gerçek planla hücre hücre karşılaştırılır. Sınır tabanlı otomatik keşif bonus olarak eklendi. Videodaki koşu otomatik keşiftir (k7): doğruluk 0,9966, dolu hücre IoU 0,894, kapsama 0,9977 ([`rapor/sonuclar/soru2_kesif_ozeti.md`](rapor/sonuclar/soru2_kesif_ozeti.md)). Keşif kapalı, komutla sürülen turda (`soru2_elle_*`) dolu hücre IoU 0,882, kapsama 0,9985; bu turu öğrenci tuşlarla değil, panelin sürüş arayüzüne komut gönderen bir betik sürdü.
+Paket: [`rk6_mapping`](ros2_ws/src/rk6_mapping) (ayrıntı: [`ros2_ws/src/rk6_mapping/README.md`](ros2_ws/src/rk6_mapping/README.md)). Diferansiyel sürüşlü bir robot, rastgele gürültüsü olmayan lazer ve gerçek poz odometrisiyle çok odalı bir Gazebo dünyasında elle (teleop) sürülür. Kendi yazdığımız log-odds doluluk ızgarası `/map`'e yayınlanır; harita nav2 biçiminde kaydedilip gerçek planla hücre hücre karşılaştırılır. Sınır tabanlı otomatik keşif bonus olarak eklendi. Videodaki koşu otomatik keşiftir (k7): doğruluk 0,9966, dolu hücre IoU 0,894, kapsama 0,9977 ([`rapor/sonuclar/soru2_kesif_ozeti.md`](rapor/sonuclar/soru2_kesif_ozeti.md)). Öğrencinin klavyeyle sürdüğü turda (`soru2_elle_*`, keşif kapalı) dolu hücre IoU 0,883, kapsama 0,9981.
 
-**Video:** [`video/rk6_final_soru2_demo.mp4`](video/rk6_final_soru2_demo.mp4) (v6, 117 s; otomatik keşif koşusu)
+**Video:** [`video/rk6_final_soru2_demo.mp4`](video/rk6_final_soru2_demo.mp4) (v7, 117 s; otomatik keşif koşusu)
 
 ## Derleme ve çalıştırma (final)
 
@@ -60,7 +60,7 @@ cd "$DEPO/ros2_ws/src/rk6_mapping" && python3 -m pytest -q test         # 43 tes
 
 Elle sürüş turu, ara kapsama kontrolü, `/map` ölçümü, haritanın kaydı ve değerlendirmesi: [CALISTIRMA_KILAVUZU.md §6.3](CALISTIRMA_KILAVUZU.md#63-elle-sürüş--pdfin-ana-şartı).
 
-**Canlı demo paneli:** iki soru tarayıcıdaki tek sayfadan başlatılır (Soru 1'de yerleşim ve küp sıcaklıkları seçilir; Soru 2'de robot ok tuşlarıyla sürülür, harita sayfadan kaydedilip değerlendirilir), robot Gazebo ve RViz pencerelerinde izlenir. Windows'ta depo kökündeki `demo_paneli.cmd` dosyasına çift tıklayın; Linux'ta `colcon build --symlink-install --packages-up-to rk6_demo` sonra `ros2 run rk6_demo demo_paneli` ve tarayıcıda `http://127.0.0.1:8765`. Ayrıntı: [`ros2_ws/src/rk6_demo/README.md`](ros2_ws/src/rk6_demo/README.md), [Kılavuz §7](CALISTIRMA_KILAVUZU.md#7-canlı-demo-paneli).
+**Canlı demo paneli:** iki soru tarayıcıdaki tek sayfadan başlatılır (Soru 1'de yerleşim ve küp sıcaklıkları seçilir; Soru 2'de robot ok tuşlarıyla sürülür ya da haritadan seçilen noktaya gider, harita sayfadan kaydedilip değerlendirilir), robot Gazebo ve RViz pencerelerinde izlenir. Windows'ta depo kökündeki `demo_paneli.cmd` dosyasına çift tıklayın; Linux'ta `colcon build --symlink-install --packages-up-to rk6_demo` sonra `ros2 run rk6_demo demo_paneli` ve tarayıcıda `http://127.0.0.1:8765`. Ayrıntı: [`ros2_ws/src/rk6_demo/README.md`](ros2_ws/src/rk6_demo/README.md), [Kılavuz §7](CALISTIRMA_KILAVUZU.md#7-canlı-demo-paneli).
 
 # Vize projesi
 
@@ -92,9 +92,9 @@ source /opt/ros/lyrical/setup.bash
 cd ~/rt_ws && colcon build --symlink-install && source install/setup.bash
 ```
 
-Derleme sonunda `Summary: 3 packages finished` görünmelidir (vize dalı `main`; bu dalda `ros2_ws/src` altında 7 paket var, final için yukarıdaki [Derleme ve çalıştırma (final)](#derleme-ve-çalıştırma-final)).
+Derleme sonunda `Summary: 3 packages finished` görünmelidir (vize dalı `main`; bu dalda `ros2_ws/src` altında 8 paket var, final için yukarıdaki [Derleme ve çalıştırma (final)](#derleme-ve-çalıştırma-final)).
 
-**Yol 2 — Kurulum betiği (sıfırdan Ubuntu 26.04 / WSL2):** [`kurulum_wsl.sh`](kurulum_wsl.sh) ROS 2 Lyrical, Gazebo Jetty ve bağımlılıkları kurar, `~/.bashrc`'ye ROS ortamını ve WSL ekran kartı ayarlarını ekler, betiğin bulunduğu deponun `ros2_ws/src` klasöründeki paketleri `~/rt_ws/src`'ye kopyalayıp orada derler (bu daldan çalıştırılırsa 7 paketin hepsi):
+**Yol 2 — Kurulum betiği (sıfırdan Ubuntu 26.04 / WSL2):** [`kurulum_wsl.sh`](kurulum_wsl.sh) ROS 2 Lyrical, Gazebo Jetty ve bağımlılıkları kurar, `~/.bashrc`'ye ROS ortamını ve WSL ekran kartı ayarlarını ekler, betiğin bulunduğu deponun `ros2_ws/src` klasöründeki paketleri `~/rt_ws/src`'ye kopyalayıp orada derler (bu daldan çalıştırılırsa 8 paketin hepsi):
 
 ```bash
 DEPO="/mnt/c/Users/mahmu/OneDrive/Desktop/Robotik dersi/Robotik dersi/final_projesi"   # deponun yolu
@@ -187,7 +187,7 @@ Final raporu: [`rapor/final/`](rapor/final) (`py -3 rapor/final/rapor_uret.py`, 
     ├── rk6_vize_demo.mp4         # ödevin istedikleri
     ├── rk6_ekstra_demo.mp4       # ekstra çalışmalar
     ├── rk6_final_soru1_demo.mp4  # final Soru 1 (v3)
-    ├── rk6_final_soru2_demo.mp4  # final Soru 2 (v6)
+    ├── rk6_final_soru2_demo.mp4  # final Soru 2 (v7)
     ├── rk6_final_soru1_demo_v1.mp4, _v2.mp4        # Soru 1 eski sürümler (arşiv)
     ├── rk6_final_soru2_demo_v1.mp4, _v2.mp4, _v3.mp4   # Soru 2 eski sürümler (arşiv)
     ├── rk6_final_demo*.mp4       # 6 küplü eski dünya ve ilk denemeler (arşiv)

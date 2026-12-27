@@ -92,14 +92,20 @@ def d_n(e):
     return f"{e['ozet']['dogru']}/{e['ozet']['nesne_sayisi']}"
 
 
+KONUM = ['iç yay; soğuklar sağda, sıcaklar solda', 'iç yay, karışık sıra', 'dördü iç, dördü dış yayda',
+         'ikisi iç, altısı dış yayda', 'iç yay; 1. yerleşimin aynası']
+for k, (ic, dis) in zip(kosu, [(8, 0), (8, 0), (4, 4), (2, 6), (8, 0)]):
+    r = [round((n['x'] ** 2 + n['y'] ** 2) ** 0.5, 2) for n in k['nesneler']]
+    if (r.count(0.27), r.count(0.32)) != (ic, dis):
+        raise SystemExit('KONUM aciklamasi yerlesimle uyusmuyor')
+if any(k['ozet'][h] for k in kosu for h in ('hareket_hatasi', 'alma_hata', 'birakma_hata')):
+    raise SystemExit('kosularda hata var; rapordaki "hata olmadi" cumlesi yanlis')
 t_kosu = tablo(
-    ['Koşu', 'Sıcaklıklar [°C]', 'Doğru', 'Görev süresi, simülasyon [s]', 'Duvar saati [s]', 'Hareket / alma / bırakma hatası'],
-    [[str(i), ', '.join(tr(t, 0) for t in sorted(n['gercek_C'] for n in k['nesneler'])), d_n(k),
-      tr(k['ozet']['sure_sim_s'], 2), tr(k['ozet']['sure_duvar_s'], 2),
-      f"{k['ozet']['hareket_hatasi']} / {k['ozet']['alma_hata']} / {k['ozet']['birakma_hata']}"] for i, k in enumerate(kosu, 1)]
-    + [['<b>Toplam</b>', f'{TOPLAM} küp', f'<b>{DOGRU}/{TOPLAM} (%{tr(100 * DOGRU / TOPLAM, 0)})</b>',
-        f'<b>ort. {tr(SIM)}</b>', f'<b>ort. {tr(DUVAR)}</b>',
-        ' / '.join(str(sum(k['ozet'][h] for k in kosu)) for h in ('hareket_hatasi', 'alma_hata', 'birakma_hata'))]], 'sayi kosu')
+    ['Koşu', 'Sıcaklıklar [°C]', 'Küplerin konumu', 'Doğru', 'Görev süresi, simülasyon [s]', 'Duvar saati [s]'],
+    [[str(i), ', '.join(tr(t, 0) for t in sorted(n['gercek_C'] for n in k['nesneler'])), KONUM[i - 1], d_n(k),
+      tr(k['ozet']['sure_sim_s'], 2), tr(k['ozet']['sure_duvar_s'], 2)] for i, k in enumerate(kosu, 1)]
+    + [['<b>Toplam</b>', f'{TOPLAM} küp', '', f'<b>{DOGRU}/{TOPLAM} (%{tr(100 * DOGRU / TOPLAM, 0)})</b>',
+        f'<b>ort. {tr(SIM)}</b>', f'<b>ort. {tr(DUVAR)}</b>']], 'sayi kosu')
 t_matris = tablo(['Gerçek \\ Karar'] + [SINIF[s] for s in SIRA],
                  [[SINIF[g]] + [str(matris[g, k]) if matris[g, k] else '·' for k in SIRA] for g in SIRA], 'sayi')
 
@@ -108,14 +114,14 @@ K = tablo_csv('soru2_kesif_metrikler.csv')['soru2_harita.yaml']
 P = tablo_csv('soru2_param_metrikler.csv')
 # Turu kim surdu: 'ogrenci' (ok tuslariyla) ya da 'komut' (panelin surus arayuzune betikle gonderilen komutlar).
 # 'ogrenci' yalniz turu gercekten ogrenci surdugunde yazilir.
-SURUCU = 'komut'
+SURUCU = 'ogrenci'
 ELLE = os.path.exists(os.path.join(S, 'soru2_elle_metrikler.csv'))
 E = tablo_csv('soru2_elle_metrikler.csv')['soru2_elle_harita.yaml'] if ELLE else None
 EP = tablo_csv('soru2_elle_param_metrikler.csv') if ELLE else None
 TAM = ELLE and E['kapsama'] >= 0.95      # bina yeterince gezilmediyse teslim dosyasi uretilmez
 
 TUR = 'Elle sürüş turu' if SURUCU == 'ogrenci' else 'Komutla sürülen tur'
-TUR_CUMLE = ('Tur öğrenci tarafından demo panelindeki ok tuşlarıyla sürüldü; keşif algoritması kapalıydı.' if SURUCU == 'ogrenci' else
+TUR_CUMLE = ('Bu raporda kullanılan tur öğrenci tarafından demo panelinden klavyeyle sürüldü (0,3–0,5 m/s); keşif algoritması kapalıydı.' if SURUCU == 'ogrenci' else
              'Bu raporda kullanılan turda sürüş komutları panelin aynı elle sürüş arayüzüne bir betikle gönderildi: robot, plana '
              'bakılarak belirlenen ara noktalara sırayla yöneltildi; keşif algoritması kapalıydı. Robotu tuşlarla elle sürmek '
              'için aynı arayüz kullanılır.')
@@ -134,8 +140,33 @@ AYAR = [('R005', 'Çözünürlük 0,05 m (varsayılan)'), ('R010', 'Çözünürl
 
 def t_param(D):
     return tablo(['Ayar', 'Dolu precision', 'Dolu recall', 'Dolu IoU', 'Boş IoU', 'Doğruluk', 'Kapsama', 'Bilinen hücre'],
-                 [[ad] + [tr(D[k][m], 3) for m in ('dolu_precision', 'dolu_recall', 'dolu_iou', 'bos_iou', 'dogruluk', 'kapsama')]
+                 [[ad] + [tr(D[k][m], 3) for m in ('dolu_precision', 'dolu_recall', 'dolu_iou', 'bos_iou', 'dogruluk')]
+                  + [tr(D[k]['kapsama'], 4)]
                   + [f"{int(D[k]['bilinen_hucre']):,}".replace(',', ' ')] for k, ad in AYAR], 'sayi')
+
+
+
+
+def bilinmeyen_bos(ad):
+    with open(os.path.join(S, ad), encoding='utf-8') as f:
+        return int(re.search(r'^Toplam: (\d+) hucre', f.read(), flags=re.M)[1])
+
+
+BB_K = bilinmeyen_bos('soru2_kesif_metrikler.md')
+BB_E = bilinmeyen_bos('soru2_elle_metrikler.md') if ELLE else None
+BB = '' if not ELLE else f'iki haritada da {BB_E} hücre' if BB_E == BB_K else f'{BB_E} ve {BB_K} hücre'
+
+
+def param_sekli():
+    _sekil[0] += 1
+    kisa = {'R005': '0,05 m (varsayılan)', 'R010': '0,10 m', 'R020': '0,20 m', 'BOS_GUCLU': 'l_free = −1,0', 'BOS_ZAYIF': 'l_free = −0,1',
+            'FILTRE_YOK': 'Işın filtresi kapalı', 'MENZIL4': 'max_range = 4 m', 'ISIN4': 'beam_step = 4'}
+    h = ''.join(f'<div><p>{kisa[k]}<br>IoU {tr(P[k]["dolu_iou"], 3)}</p><img src="sekiller/soru2_param_{k}.png"></div>' for k, _ in AYAR)
+    renk = [('#000', 'doğru dolu'), ('#e61919', 'yanlış dolu'), ('#ff9900', 'görülebilir, dolu değil'), ('#bf00bf', 'yanlış boş'),
+            ('#00a68c', 'bina dışında boş (hata)'), ('#b8d6f2', 'bilinmeyen boş'), ('#8c8c9e', 'engel içi')]
+    l = ''.join(f'<span><i style="background:{r}"></i>{a}</span>' for r, a in renk)
+    return (f'<figure><div class="pizgara">{h}<div class="lej">{l}</div></div><figcaption><b>Şekil {_sekil[0]}.</b> Otomatik keşif '
+            'kaydının 8 ayarla haritaları, gerçek planın üstünde.</figcaption></figure>')
 
 
 ELLE_KUTU = '' if TAM else (
@@ -166,6 +197,10 @@ p:has(+pre){break-after:avoid}
 table.sayi.kosu td:nth-child(2){white-space:nowrap}
 .eq{text-align:center;margin:6pt 0 8pt;font-size:11pt}
 .taslak{border:1.4pt solid #b45309;background:#fff4e2;padding:7pt 9pt;margin:7pt 0;break-inside:avoid}
+.pizgara{display:grid;grid-template-columns:repeat(3,1fr);gap:5pt 7pt}.pizgara p{margin:0 0 2pt;text-align:center;font-size:8.8pt;line-height:1.25;font-weight:600}.pizgara img{width:100%;display:block;border:.5pt solid #8a939c}
+.lej{align-self:center;text-align:left;font-size:8.6pt;padding-left:8pt}.lej span{display:block;margin:2pt 0}.lej i{display:inline-block;width:9pt;height:9pt;margin-right:5pt;border:.4pt solid #555;vertical-align:-1pt}
+table.bol{break-inside:auto}table.bol tr{break-inside:avoid}
+p.tb{margin:4pt 0 0;break-after:avoid}
 a{color:#17548c;text-decoration:none}
 """
 
@@ -174,7 +209,7 @@ H = f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>480126
 <h1>BLMU7619 Robot Teknolojileri – Final Projesi Raporu</h1>
 <table class="kunye"><tbody>
 <tr><td>Öğrenci</td><td>Mahmut KÜÇÜKAKYÜZ – 4801260209</td></tr>
-<tr><td>Öğretim görevlisi</td><td>Dr. Öğr. Üyesi Nihal ALTUNTAŞ</td></tr>
+<tr><td>Dersin öğretim üyesi</td><td>Dr. Öğr. Üyesi Nihal ALTUNTAŞ</td></tr>
 <tr><td>Ortam</td><td>Ubuntu 26.04 LTS (WSL2), ROS 2 Lyrical, Gazebo Jetty</td></tr>
 <tr><td>GitHub deposu (final dalı)</td><td><a href="{DAL}">{DAL.replace('https://', '')}</a></td></tr>
 <tr><td>Demo videoları</td><td><a href="{BLOB}/video/rk6_final_soru1_demo.mp4">Soru 1: rk6_final_soru1_demo.mp4</a> · <a href="{BLOB}/video/rk6_final_soru2_demo.mp4">Soru 2: rk6_final_soru2_demo.mp4</a></td></tr>
@@ -186,16 +221,16 @@ H = f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>480126
 <p>Vize projesindeki 6 serbestlik dereceli rk6 kolunun çevresinde sıcaklıkları farklı 8 küp durur. Robot küpleri açı sırasıyla tek tek yoklar: küpün üstüne gider, parmakları açık hâlde iki yanına iner, gripper'ı kapatıp dokunur, okuma oturana kadar bekler, sıcaklığı sınıflandırır ve sınıfa göre tepki verir. Sensör insan parmağı gibi çalışır: nesnenin sıcaklığını ancak dokununca öğrenir.</p>
 {tablo(['Kademe', 'Aralık', 'Robotun tepkisi'], [
     ['Çok soğuk', 'T &lt; 0 °C', 'Küpü bırakır, yavaşça kalkar, kol robotun soluna uyarı pozuna gider, <code>/thermal/warning</code> yayınlanır'],
-    ['Soğuk', '0 – 15 °C', 'Küpü soğuk bölgesine (mavi) taşır'],
-    ['Ilık', '15 – 30 °C', 'Küpü normal bölgeye (gri) taşır'],
-    ['Sıcak', '30 – 50 °C', 'Küpü sıcak bölgesine (turuncu) daha hızlı taşır (hız çarpanı 1,6)'],
-    ['Çok sıcak', 'T ≥ 50 °C', 'Küpü hemen bırakır, hızla geri çekilir (hız çarpanı 2,0), kol robotun sağına uyarı pozuna gider, <code>/thermal/warning</code> yayınlanır']])}
+    ['Soğuk', '<nobr>0 – 15 °C</nobr>', 'Küpü soğuk bölgesine (mavi) taşır'],
+    ['Ilık', '<nobr>15 – 30 °C</nobr>', 'Küpü normal bölgeye (gri) taşır'],
+    ['Sıcak', '<nobr>30 – 50 °C</nobr>', 'Küpü sıcak bölgesine (turuncu) daha hızlı taşır'],
+    ['Çok sıcak', 'T ≥ 50 °C', 'Küpü hemen bırakır, hızla geri çekilir, kol robotun sağına uyarı pozuna gider, <code>/thermal/warning</code> yayınlanır']])}
 <p>Her yerleşimde 2 çok soğuk, 1 soğuk, 2 ılık, 1 sıcak ve 2 çok sıcak küp bulunur; böylece ödevdeki "en az 2 fazla sıcak, 2 fazla soğuk ve 2 ılık nesne" koşulu sağlanır. Küplerin adı, sıcaklığı ve konumu tek bir YAML dosyasındadır (<code>config/yerlesimler/yerlesim_1..5.yaml</code>). Gazebo dünyası bu dosyadan üretilir; her çalıştırmada <code>layout:=</code> ile başka yerleşim, <code>seed:=</code> ile rastgele konumlar seçilebilir.</p>
 {sekil('sekiller/soru1_tepkiler.jpg', 'Yerleşim 1 kaydından dört tepki. Bırakma bölgeleri: mavi soğuk, gri normal, turuncu sıcak. Uyarı verilen küpler yerinden oynatılmaz.', 88)}
 
 <h3>1.2 Vize sonrası değişiklikler</h3>
 <ul>
-<li>Robotun kinematiği ve gripper'ı aynıdır. Her iki parmak ucunun iç yüzüne birer sıcaklık sensörü linki eklendi (<code>rk6_thermal.xacro</code>); <code>thermal:=true</code> verilmezse vize modeli değişmez.</li>
+<li>Robotun kinematiği ve gripper'ı aynıdır. Her iki parmak ucunun iç yüzüne birer sıcaklık sensörü linki eklendi (<code>rk6_thermal.xacro</code>); <code>thermal:=true</code> verilmezse vize modeli değişmez. <code>gazebo.launch.py</code> dosyasına bu seçenek ve penceresiz çalıştırma (<code>gui:=false</code>) eklendi.</li>
 <li><code>rk6_thermal</code> paketi yazıldı: sanal sensör, ham veri çevirici, geçerlilik denetimi, durum makineli karar düğümü, yerleşimler ve otomatik değerlendirme.</li>
 <li>Aynı sensör modelinin Gazebo C++ eklentisi (<code>rk6_fingertip_thermometer</code>) karşılaştırma için eklendi; varsayılan kaynak sanal sensör düğümüdür.</li>
 <li><code>rk6_control</code> ve <code>rk6_manipulation</code> (ters kinematik, kavrama) vizedeki hâliyle kullanıldı.</li>
@@ -205,11 +240,12 @@ H = f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>480126
 <p><code>virtual_thermometer</code> düğümü parmak ucu konumunu TF'ten, küplerin canlı konumunu Gazebo'dan alır. Her sensör tek düğümlü bir ısıl kütle olarak modellenmiştir; ısı iletimi sensör ile küp yüzeyi arasındaki en kısa uzaklığa (d) bağlıdır:</p>
 <div class="eq"><i>dT/dt</i> = <i>G</i><sub>ortam</sub> (<i>T</i><sub>ortam</sub> − <i>T</i>) + Σ<sub>i</sub> <i>G</i>(<i>d</i><sub>i</sub>) (<i>T</i><sub>i</sub> − <i>T</i>)</div>
 {tablo(['Uzaklık', 'İletim G(d)', 'Durum', 'Ölçüm'], [
-    ['d ≤ 1,5 mm', '1/τ<sub>temas</sub>, τ<sub>temas</sub> = 0,15 s', '<code>TEMAS</code>', 'geçerli'],
+    ['d ≤ 1,5 mm', '1/τ<sub>temas</sub> − G<sub>ortam</sub>, τ<sub>temas</sub> = 0,15 s', '<code>TEMAS</code>', 'geçerli'],
     ['1,5 – 20 mm', '1,9 · G<sub>ortam</sub> · (1 − d / 20 mm)²', '<code>YAKIN_ALAN</code>', 'geçersiz'],
-    ['d ≥ 20 mm', '0 (yalnız ortam, τ<sub>ortam</sub> = 4 s)', '<code>NESNE_YOK</code>', 'geçersiz']])}
+    ['d ≥ 20 mm', '0 (yalnız ortam)', '<code>NESNE_YOK</code>', 'geçersiz']])}
+<p>Burada G<sub>ortam</sub> = 1/τ<sub>ortam</sub> ve τ<sub>ortam</sub> = 4 s'dir. Temasta toplam iletim 1/τ<sub>temas</sub> olur; denge okumasındaki ortama doğru sapma k = τ<sub>temas</sub>/τ<sub>ortam</sub> = 0,0375'tir (Bölüm 1.6).</p>
 <p><b>Algılama mesafesi.</b> Karar için iki parmağın da küpe 1,5 mm ya da daha yakın olması gerekir. 20 mm'ye kadar okuma nesneye doğru zayıfça kayar ama karar için kullanılmaz; daha uzakta sensör yalnız oda sıcaklığını (20 °C) okur.</p>
-<p><b>Geçersiz ölçüm.</b> <code>thermal_monitor</code> her ölçümle birlikte <code>/gripper_temperature/valid</code> ve <code>/status</code> yayınlar; geçersiz ölçümde <code>variance</code> alanı −1 olur. Bir parmaktan 0,5 s veri gelmezse durum <code>SENSOR_YOK</code> olur. Karar düğümü yalnız geçerli örnekleri sayar; hiç geçerli örnek gelmezse <code>GECERSIZ</code> durumuna geçer, bir kez yeniden dener ve nesneyi atlar.</p>
+<p><b>Geçersiz ölçüm.</b> <code>thermal_monitor</code> her ölçümle birlikte <code>/gripper_temperature/valid</code> ve <code>/status</code> yayınlar; geçersiz ölçümde <code>variance</code> alanı −1 olur. Bir parmaktan 0,5 s veri gelmezse durum <code>SENSOR_YOK</code> olur. Karar düğümü yalnız geçerli örnekleri sayar; en az 5 geçerli örnek yoksa <code>GECERSIZ</code> durumuna geçer, bir kez yeniden dener ve nesneyi atlar.</p>
 
 <h3>1.4 Gürültü modeli</h3>
 <p>Model gerçek devredeki zinciri izler: 5 V besleme, 10 kΩ sabit direnç, 10 kΩ NTC (B = 3950) ve 10 bit ADC.</p>
@@ -222,28 +258,29 @@ H = f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>480126
 <p>Ham ADC <code>/gripper_tip/&lt;left|right&gt;/adc</code> konusunda, çevrilmiş sıcaklık <code>/gripper_tip/&lt;left|right&gt;/temperature</code>, iki parmağın ortalaması <code>/gripper_temperature</code> konusunda yayınlanır (20 Hz).</p>
 
 <h3>1.5 Karar mekanizması ve durum diyagramı</h3>
-<p>Karar ayrı bir düğümde (<code>thermal_pick</code>) verilir ve yalnız işlenmiş sıcaklığı kullanır. 12 durumlu durum makinesinin geçişleri kodda bir tablo olarak tanımlıdır; Şekil 2 bu tablodan otomatik üretilir. Anlık durum <code>/thermal/state</code> konusunda yayınlanır.</p>
-{sekil('../sonuclar/soru1_durum_diyagrami.svg', 'Durum diyagramı. Kesikli oklar geçersiz ölçüm ve hareket hatası yollarıdır. Durum adları koddaki gibidir (Türkçe karakter kullanılmaz).', 96)}
+<p>Karar ayrı bir düğümde (<code>thermal_pick</code>) verilir ve yalnız işlenmiş sıcaklığı kullanır. 12 durumlu durum makinesinin geçişleri kodda bir tablo olarak tanımlıdır; Şekil 2 bu tablodan üretilir. Anlık durum <code>/thermal/state</code> konusunda yayınlanır.</p>
+{sekil('sekiller/soru1_durum_diyagrami.svg', 'Durum diyagramı. Kırmızı kesikli oklar <code>hareket_hatasi</code> olayı, gri kesikli oklar geçersiz ölçüm yoludur. Durum ve olay adları koddaki gibidir (Türkçe karakter kullanılmaz).', 90)}
 
 <h3>1.6 Gürültüye dayanıklılık</h3>
 {tablo(['Yöntem', 'Gerekçe'], [
     ['İki parmağın ortalaması', 'Bağımsız ADC gürültüsünü √2 kat azaltır; ters işaretli tolerans hataları kısmen birbirini götürür.'],
     ['Geçerlilik kapısı', 'Temas yokken gelen okuma nesnenin sıcaklığı değildir; karara katılmaz.'],
     ['0,5 s kayan ortalama (10 örnek)', 'Beyaz gürültüyü yaklaşık √10 kat azaltır; süre τ<sub>temas</sub> değerinin üç katı olduğu için oturmuş değeri fazla geciktirmez.'],
-    ['Oturma koşulu: |dT/dt| &lt; 0,15 °C/s', '85 °C küpe dokunurken okuma 20 °C\'den yükselirken ılık ve sıcak aralıklarından geçer. Geçiş bitmeden karar verilmez.'],
+    ['Oturma koşulu: |dT/dt| &lt; 0,15 °C/s', '85 °C küpe dokunurken okuma 20 °C\'den yükselirken ılık ve sıcak aralıklarından geçer. Karar okuma oturunca verilir; oturmazsa en çok 8 s beklenir (deneylerde 40 küpün hepsinde oturdu).'],
     ['Temas kaybı düzeltmesi (k = 0,0375)', 'Temaslı sensör dengede ortama doğru %3,75 eksik okur (85 °C → 82,6 °C). Düzeltilmezse eşik yakınındaki küpler yanlış sınıflanır.'],
     ['Eşik koruma bandı 0,5 °C', 'Tahmin bir eşiğe 0,5 °C\'den yakınsa ölçüm 2 s\'ye uzatılır.'],
-    ['Histerezis 0,5 °C', 'Sürekli yayınlanan canlı kademede sınır çevresindeki titremeyi önler. Küp başına tek karar verildiği için karar düğümünde kullanılmaz; orada yalnız sapma eklerdi.']])}
+    ['Histerezis 0,5 °C', 'Sürekli yayınlanan canlı kademede sınır çevresindeki titremeyi önler. Küp başına tek karar verildiği için karar düğümünde kullanılmaz; orada yalnız sapma eklerdi.']], 'bol')}
 {sekil('sekiller/soru1_sicaklik_izi.png', 'Bir görev boyunca <code>/gripper_temperature</code> (yerleşim 1, video kaydı). Yeşil alanlar geçerli ölçüm (iki parmak temasta), kesikli çizgiler eşikler, noktalar kararda kullanılan düzeltilmiş tahminlerdir.', 96)}
 
 <h3>1.7 Deney sonuçları</h3>
 <p>Senaryo beş farklı yerleşimle, yerleşim başına bir kez çalıştırıldı. <b>{TOPLAM} küpün {DOGRU}'ı doğru sınıflandırıldı (%{tr(100 * DOGRU / TOPLAM, 0)}); ortalama görev süresi {tr(SIM)} s simülasyon zamanıdır</b> ({tr(DUVAR)} s duvar saati). Görev süresi, kontrolcüler hazır olduktan sonra oda sıcaklığı ölçümünden kolun başlangıç pozuna dönüşüne kadar geçen süredir.</p>
 {t_kosu}
+<p>İç yay r = 0,27 m, dış yay r = 0,32 m'dir; küpler bu iki yaydaki 14 noktaya dağıtılmıştır. Hiçbir koşuda hareket, alma ya da bırakma hatası olmadı. Karışıklık matrisi (satır gerçek sınıf, sütun karar):</p>
 {t_matris}
 <ul>
 <li>Düzeltilmiş sıcaklık tahmininin gerçek değerden mutlak farkı ortalama {tr(ort(HATA), 3)} °C, en çok {tr(max(HATA), 3)} °C.</li>
 <li>Taşınan {len(TASINAN)} küp hedefinden ortalama {tr(ort(TASINAN))} mm, en çok {tr(max(TASINAN))} mm uzağa bırakıldı; uyarı verilen {len(DURAN)} küp yerinden oynamadı.</li>
-<li>Tepki durumunda geçen ortalama süre: {', '.join(f'{SINIF[k]} {tr(ort(TEPKI[k]))} s' for k in SIRA)}.</li>
+<li>Tepki durumunda geçen ortalama süre: {', '.join(f'{SINIF[k]} {tr(ort(TEPKI[k]))} s' for k in SIRA)}. Hızlı tepkilerin çarpanı sıcakta 1,6, çok sıcakta 2,0'dır; eklem hızı 1,0 rad/s ile sınırlandığı için gerçekleşen süre ılığa göre {tr(ort(TEPKI['ilik']) / ort(TEPKI['sicak']))} kat, çok soğuğa göre {tr(ort(TEPKI['cok_soguk']) / ort(TEPKI['cok_sicak']))} kat kısadır.</li>
 </ul>
 <p>Değerlendirmeye katılmayan ek denemeler:</p>
 {tablo(['Deneme', 'Sonuç'], [
@@ -255,14 +292,17 @@ H = f"""<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><title>480126
 <p><b>Sınırlar.</b> Küplerin sıcaklığı zamanla değişmez ve dokunma küpü soğutup ısıtmaz. Temas kaybı katsayısı sensör modelinden alınmıştır; gerçek donanımda iki referans sıcaklıkla kalibre edilmesi gerekir.</p>
 
 <h3>1.8 Derleme ve çalıştırma</h3>
-<p>ROS 2 Lyrical (desktop), Gazebo Jetty, <code>ros_gz</code>, <code>gz_ros2_control</code> ve <code>ros2_controllers</code> kurulu olmalıdır; depodaki <code>kurulum_wsl.sh</code> bunları kurar. Çalışma alanı bir kez kurulur (iki soru için ortaktır):</p>
-<pre><code>source /opt/ros/lyrical/setup.bash
+<p>ROS 2 Lyrical (desktop), Gazebo Jetty, <code>ros_gz</code>, <code>gz_ros2_control</code> ve <code>ros2_controllers</code> kurulu olmalıdır; depodaki <code>kurulum_wsl.sh</code> bunları kurar. Final için birkaç ek paket gerekir. Çalışma alanı bir kez kurulur (iki soru için ortaktır):</p>
+<pre><code>sudo apt install -y ros-lyrical-teleop-twist-keyboard \\
+    python3-yaml python3-pil python3-pytest
+source /opt/ros/lyrical/setup.bash
 mkdir -p ~/rt_final_ws
 git clone -b final-isi-sensoru \\
     https://github.com/mahmutkucukakyuz-iuc/robotik_vize.git ~/rt_final_ws/src
 cd ~/rt_final_ws
 colcon build --symlink-install --packages-up-to rk6_thermal
 source install/setup.bash</code></pre>
+<p>Açılan <b>her yeni terminalde</b> önce <code>source ~/rt_final_ws/install/setup.bash</code> çalıştırılır (iki soru için de geçerlidir).</p>
 <pre><code>ros2 launch rk6_thermal thermal_demo.launch.py                      # yerleşim 1
 ros2 launch rk6_thermal thermal_demo.launch.py layout:=yerlesim_3   # başka yerleşim (1..5)
 ros2 launch rk6_thermal thermal_demo.launch.py seed:=7              # rastgele konumlar
@@ -287,7 +327,7 @@ ros2 topic echo /thermal/state                                      # durum maki
 <li><b>Güncelleme.</b> Bir taramada her hücre en çok bir kez güncellenir; dolu gözlenen hücreye aynı taramada boş gözlem verilmez.</li>
 </ol>
 <div class="eq"><i>L</i> ← sınırla(<i>L</i> + <i>l</i>, −2,0, 3,5), &nbsp; <i>l</i><sub>dolu</sub> = +0,85, &nbsp; <i>l</i><sub>boş</sub> = −0,40 &nbsp;&nbsp;&nbsp;&nbsp; <i>p</i> = 1 / (1 + e<sup>−<i>L</i></sup>)</div>
-<p>Log-odds değerinin sınırlanması hücrelerin doymasını önler; yanlış bir gözlem sonradan düzeltilebilir. Hiç gözlenmeyen hücre ayrı bir maskeyle izlenir ve −1 (bilinmeyen) olarak yayınlanır. Harita <code>/map</code> konusunda <code>nav_msgs/msg/OccupancyGrid</code> tipinde 1 Hz ile yayınlanır.</p>
+<p>Log-odds değerinin sınırlanması hücrelerin doymasını önler; yanlış bir gözlem sonradan düzeltilebilir. Hiç gözlenmeyen hücre ayrı bir maskeyle izlenir ve −1 (bilinmeyen) olarak yayınlanır. Harita <code>/map</code> konusunda <code>nav_msgs/msg/OccupancyGrid</code> tipinde, simülasyon saatiyle 1 Hz yayınlanır; değer, hücrenin doluluk olasılığının yüzdesidir (log-odds sınırları yüzünden 12–97).</p>
 
 <h3>2.4 Kullanılan paketler ve parametreler</h3>
 {tablo(['Paket / düğüm', 'Görev'], [
@@ -307,26 +347,26 @@ ros2 topic echo /thermal/state                                      # durum maki
     ['<code>publish_rate</code>', '1 Hz', '<code>/map</code> yayın hızı']])}
 
 <h3>2.5 Gezinim</h3>
-<p><b>Elle sürüş.</b> Robot klavyeyle sürülür: demo panelindeki ok tuşlarıyla ya da terminalde <code>teleop_twist_keyboard</code> ile. Sürüş <code>rosbag2</code> ile kaydedilir; gezinim bitince harita <code>.pgm</code> ve <code>.yaml</code> olarak kaydedilir. {TUR_CUMLE + ' Robot koridoru ve beş odanın hepsini gezdi: 90,7 m yol, 291 s simülasyon süresi.' if ELLE else ''}</p>
+<p><b>Elle sürüş.</b> Robot klavyeyle sürülür: demo panelindeki ok tuşlarıyla ya da terminalde <code>teleop_twist_keyboard</code> ile. Sürüş <code>rosbag2</code> ile kaydedilir; gezinim bitince harita <code>.pgm</code> ve <code>.yaml</code> olarak kaydedilir. {TUR_CUMLE + ' Robot koridoru ve beş odanın hepsini gezdi: 79,7 m yol, ilk hareketten sonuncusuna 318 s simülasyon süresi.' if ELLE else ''} Panelde ek olarak, haritadan seçilen noktaya robotun kendisinin gittiği bir mod vardır; rapordaki sonuçlarda kullanılmamıştır.</p>
 <p><b>Otomatik keşif (bonus).</b> <code>kesif</code> düğümü sınır (frontier) tabanlı bir keşif algoritmasıdır. Haritada bilinmeyen hücreye komşu boş hücreleri kümeler, her küme için onu görebilen bir bakış noktası seçer, Dijkstra ile yol planlar ve yolu izler. Robot hedefe vardığı hâlde sınır temizlenmezse küme atılmaz, başka bir bakış noktasından en çok üç kez denenir. Ulaşılabilir sınır kalmayınca keşif kendiliğinden biter.</p>
 <p>Keşif bütün binayı 415 s simülasyon süresinde, 99,9 m yol ve 42 hedefle tamamladı. Bakış noktasından yeniden deneme eklenmeden önceki koşuda engel arkalarında 117 boş hücre bilinmeyen kalmıştı; eklendikten sonra 3 hücre kaldı. Bedeli keşif süresinin 337 s'den 415 s'ye uzamasıdır (ayar başına birer koşu).</p>
 {sekil('../sonuclar/soru2_kesif_yol.png', 'Otomatik keşifte robotun yolu ve kaydedilen harita.', 66)}
 
 <h3>2.6 Sonuç haritası ve gerçek planla karşılaştırma</h3>
 {ELLE_KUTU}
-<p>Harita, <code>nav2_map_server</code> ile aynı biçimi yazan <code>harita_kaydet</code> düğümüyle kaydedilir (dolu eşiği 0,65, boş eşiği 0,25) ve gerçek planla hücre hücre karşılaştırılır. Duvar ve engel içleri hiçbir sensörle görülemediği için recall hesabına yalnız boş alana bakan dolu hücreler girer. Bilinen hücrelerin yaklaşık %95'i boş olduğundan doğruluk tek başına yanıltıcıdır; asıl ölçüt dolu hücre IoU değeridir.</p>
+<p>Harita, <code>nav2_map_server</code> ile aynı biçimi yazan <code>harita_kaydet</code> düğümüyle kaydedilir (dolu eşiği 0,65, boş eşiği 0,25) ve gerçek planla hücre hücre karşılaştırılır. Duvar ve engel içleri hiçbir sensörle görülemediği için recall hesabına yalnız boş alana bakan dolu hücreler girer. Bilinen hücrelerin yaklaşık %95'i boş olduğundan doğruluk tek başına yanıltıcıdır; asıl ölçüt dolu hücre IoU değeridir. Kapsama, lazerin görebileceği hücrelerin (boş zemin ile duvar ve engel yüzeyleri) haritada bilinen payıdır; bina dışı ile duvar ve engel içleri bu hesaba girmez.</p>
 {t_harita}
 {sekil('../sonuclar/soru2_elle_ust_uste.png', f'{TUR}: harita ile gerçek planın üst üste çizimi. Siyah: doğru dolu; beyaz: doğru boş; mor: gerçekte dolu, haritada boş; turuncu: görülebilir ama haritada dolu değil; gri: engel içi.', 82) if ELLE else ''}
 {sekil('../sonuclar/soru2_elle_yol.png', f'{TUR}: robotun yolu ve kaydedilen harita.', 66) if ELLE else ''}
 {sekil('../sonuclar/soru2_kesif_ust_uste.png', 'Otomatik keşif haritası ile gerçek planın üst üste çizimi. Siyah: doğru dolu; beyaz: doğru boş; mor: gerçekte dolu, haritada boş; turuncu: görülebilir ama haritada dolu değil; gri: engel içi.', 82)}
-{f'<p>İki harita birbirine yakındır: dolu IoU {tr(E["dolu_iou"], 3)} ve {tr(K["dolu_iou"], 3)}, kapsama {tr(E["kapsama"], 4)} ve {tr(K["kapsama"], 4)}. İki koşunun da haritasında bina içinde bilinmeyen kalan boş alan yok denecek kadar azdır (2 ve 3 hücre).</p>' if ELLE else ''}
-<p>Keşif haritasındaki hatanın çoğu ince yüzey kaybıdır: kaçırılan 296 dolu hücrenin 177'si boş, 119'u bilinmeyen işaretlenmiştir. Çizimde bunlar daha çok koridorun iki yanındaki duvarlarda görülür. Bir hücre toleransla dolu recall {tr(K['dolu_recall'], 3)} değerinden {tr(K['dolu_recall_tol1'], 3)} değerine çıkar. Olası neden, duvarı sıyırarak geçen ışınların yüzey hücresini boşaltmasıdır; bu ayrıca ölçülmedi.</p>
+{f'<p>İki harita birbirine yakındır: dolu IoU {tr(E["dolu_iou"], 3)} ve {tr(K["dolu_iou"], 3)}, kapsama {tr(E["kapsama"], 4)} ve {tr(K["kapsama"], 4)}. İki koşunun da haritasında bina içinde bilinmeyen kalan boş alan yok denecek kadar azdır ({BB}).</p>' if ELLE else ''}
+<p>Keşif haritasındaki hatanın çoğu ince yüzey kaybıdır: kaçırılan 296 dolu hücrenin 177'si boş, 119'u bilinmeyen işaretlenmiştir. Çizimde bunlar daha çok koridorun iki yanındaki duvarlarda görülür. Bir hücre toleransla dolu recall {tr(K['dolu_recall'], 3)} değerinden {tr(K['dolu_recall_tol1'], 3)} değerine çıkar. Olası neden, duvarı sıyırarak geçen ışınların yüzey hücresini boşaltmasıdır. Bu doğrudan ölçülmedi, ama parametre karşılaştırması bununla uyumludur: boş gözlem ağırlığı zayıflatılınca recall {tr(P['BOS_ZAYIF']['dolu_recall'], 3)}, menzil 4 m'ye indirilince {tr(P['MENZIL4']['dolu_recall'], 3)} olur (Bölüm 2.7).</p>
 
 <h3>2.7 Parametrelerin harita kalitesine etkisi</h3>
 <p>Aynı sürüş kaydı 8 farklı ayarla yeniden haritalandı; böylece farklar yalnız parametreden gelir. {f'İlk tablo {TUR.lower()} kaydından, ikinci tablo otomatik keşif kaydındandır.' if ELLE else 'Tablo otomatik keşif kaydındandır.'}</p>
-{t_param(EP) if ELLE else ''}
+{f'<p class="tb"><b>{TUR} kaydı</b></p>' + t_param(EP) if ELLE else ''}
+<p class="tb"><b>Otomatik keşif kaydı</b></p>
 {t_param(P)}
-{sekil('../sonuclar/soru2_param_karsilastirma.png', 'Otomatik keşif kaydının 8 ayarla üst üste çizimleri (renkler önceki şekildeki gibi; yeşil: bina dışında boş işaretli hücre).', 88)}
 <p>{'Aşağıdaki sayılar otomatik keşif kaydındandır; ' + TUR.lower() + ' kaydında da eğilimler aynıdır: 0,20 m çözünürlük, güçlü boş gözlem ağırlığı ve filtrenin kapatılması IoU değerini düşürür.' if ELLE else ''}</p>
 <ul>
 <li><b>Çözünürlük.</b> 0,05 m'den 0,20 m'ye geçince dolu IoU {tr(P['R005']['dolu_iou'], 3)} değerinden {tr(P['R020']['dolu_iou'], 3)} değerine düşer: 0,15 m'lik duvarlar ve küçük engeller birkaç hücreye indirgenir. Hücre sayısı 16 kat azalır.</li>
@@ -334,6 +374,7 @@ ros2 topic echo /thermal/state                                      # durum maki
 <li><b>Işın filtresi.</b> En etkili ayardır: kapatılınca {int(P['FILTRE_YOK']['dis_bolgede_bilinen'])} hücre bina dışında bilinir hâle gelir ve doğruluk {tr(P['FILTRE_YOK']['dogruluk'], 3)} değerine düşer.</li>
 <li><b>Menzil ve ışın sayısı.</b> 4 m menzil bu ortamda biraz daha iyi sonuç verir (IoU {tr(P['MENZIL4']['dolu_iou'], 3)}); 360 ışın da 1440 ışına yakın bir harita üretir (IoU {tr(P['ISIN4']['dolu_iou'], 3)}).</li>
 </ul>
+{param_sekli()}
 <p><b>Sınırlar.</b> Haritalama robot pozunun doğru bilindiğini varsayar; poz hatası olan gerçek bir robotta tarama eşleştirme gerekir.</p>
 
 <h3>2.8 Derleme ve çalıştırma</h3>
@@ -343,7 +384,7 @@ colcon build --symlink-install --packages-up-to rk6_demo     # rk6_mapping'i de 
 source install/setup.bash</code></pre>
 <p>Demo paneliyle (tarayıcıda <code>http://127.0.0.1:8765</code>; iki soru da buradan başlatılır):</p>
 <pre><code>ros2 run rk6_demo demo_paneli</code></pre>
-<p>Terminalden elle sürüş, harita kaydı ve değerlendirme:</p>
+<p>Terminalden elle sürüş, harita kaydı ve değerlendirme (her terminalde önce <code>source ~/rt_final_ws/install/setup.bash</code>; <code>kayit</code> klasörü önceden var olmamalıdır, yeni turda başka ad verilir):</p>
 <pre><code># Terminal 1: Gazebo + haritalama + RViz + sürüş kaydı
 ros2 launch rk6_mapping haritalama.launch.py rviz:=true kayit:=$HOME/elle_surus
 # Terminal 2: elle sürüş

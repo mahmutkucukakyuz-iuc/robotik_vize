@@ -7,7 +7,7 @@
 Ne yapar:
   * Soru 1: yerlesim (1..5), rastgele konum (seed), sensor kaynagi ve istenirse kup sicakliklari secilir;
     thermal_demo.launch.py baslatilir. Durum makinesi, uyari ve kararlar sayfada canli gorunur.
-  * Soru 2: elle surus (sayfadaki ok tuslari / WASD) ya da otomatik kesif secilir; haritalama.launch.py
+  * Soru 2: elle surus (sayfadaki ok tuslari / WASD), haritadan secilen noktaya gitme ya da otomatik kesif secilir; haritalama.launch.py
     baslatilir (elle surus kaydedilir). Ara kontrol, /map yayin olcumu ve "turu bitir" (harita kaydi +
     gercek planla karsilastirma + parametre karsilastirmasi) sayfadan calisir.
 Guvenlik: yalniz 127.0.0.1'e baglanir; sayfadan gelen degerler dogrulanir ve kabuga gitmez (komutlar.py).
@@ -17,6 +17,7 @@ Elle surus kilitlenmez: tus birakilinca, durdur dugmesinde ve sayfadan 0,4 s kom
 Sonuclar ~/rk6_demo/<tarih_saat>/ altina yazilir; rapor klasorune yalniz "rapora yaz" secilirse yazilir.
 """
 import argparse
+import base64
 import json
 import math
 import os
@@ -28,21 +29,25 @@ import time
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+import numpy as np
 import rclpy
 from rclpy.node import Node
-from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy
+from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from rclpy.utilities import remove_ros_args
 
 from geometry_msgs.msg import Twist
 from nav_msgs.msg import OccupancyGrid, Odometry
-from sensor_msgs.msg import Temperature
+from sensor_msgs.msg import LaserScan, Temperature
 from std_msgs.msg import String
 
 from rk6_demo import komutlar as K
+from rk6_demo.hedef import HedefSurucu, Ulasilamaz
+from rk6_demo.kapsama import Kapsama
 
 KOK = os.path.expanduser('~/rk6_demo')
 SURUS_ZAMAN_ASIMI_S = 0.4
-BASLIK_ELLE = 'Soru 2: elle surus haritasi - gercek plan karsilastirmasi'
+BASLIK = {'elle': 'Soru 2: elle surus haritasi - gercek plan karsilastirmasi',
+          'nokta': 'Soru 2: haritadan nokta secilen tur - gercek plan karsilastirmasi'}
 
 
 def _share(pkg):
@@ -171,6 +176,10 @@ class DemoDugumu(Node):
         latched = QoSProfile(depth=1, durability=DurabilityPolicy.TRANSIENT_LOCAL,
                              reliability=ReliabilityPolicy.RELIABLE)
         self.kilit = threading.Lock()
+        from rk6_mapping.paths import default_layout
+        self.kapsama = Kapsama(default_layout())
+        self.surucu, self.surucu_kilit = HedefSurucu(), threading.RLock()
+        self.harita_no = 0
         self.sifirla()
         self.create_subscription(String, '/thermal/state', self._durum, latched)
         self.create_subscription(String, '/thermal/warning', self._uyari, 10)
@@ -179,17 +188,24 @@ class DemoDugumu(Node):
         self.create_subscription(String, '/gripper_temperature/status', self._gecerlilik, 10)
         self.create_subscription(Odometry, '/odom', self._odom, 10)
         self.create_subscription(OccupancyGrid, '/map', self._harita, latched)
+        self.create_subscription(LaserScan, '/scan', self._tarama, qos_profile_sensor_data)
         self.cmd_pub = self.create_publisher(Twist, '/cmd_vel', 10)
+        self.hedef_izinli = False
         self.surus_izinli = False
         self.son_komut = (0.0, 0.0)
         self.son_komut_t = 0.0
         self.create_timer(0.1, self._bekci)
+        self.create_timer(0.1, self._hedefe_git)
 
     def sifirla(self):
         with self.kilit:
             self.s1 = {'durum': None, 'nesne': None, 'uyarilar': [], 'sicaklik': None, 'gecerli': None,
                        'gecerlilik': None, 'kararlar': [], 'bitti': False}
             self.s2 = {'poz': None, 'harita': None}
+            self.izgara = self.poz = self.tarama = None     # hedefe gitme ve sayfadaki canli harita
+            self.t_poz = self.t_tarama = 0.0
+        with self.surucu_kilit:
+            self.surucu = HedefSurucu()
 
     # --- Soru 1
     def _durum(self, m):
@@ -230,20 +246,72 @@ class DemoDugumu(Node):
         p, q = m.pose.pose.position, m.pose.pose.orientation
         yaw = math.atan2(2 * (q.w * q.z + q.x * q.y), 1 - 2 * (q.y * q.y + q.z * q.z))
         with self.kilit:
+            self.poz, self.t_poz = (p.x, p.y, yaw), time.monotonic()
             self.s2['poz'] = {'x': round(p.x, 2), 'y': round(p.y, 2), 'yaw_deg': round(math.degrees(yaw))}
 
     def _harita(self, m):
-        n = len(m.data)
-        bilinen = sum(1 for v in m.data if v >= 0) if n else 0
+        o = m.info.origin.position
+        oran = self.kapsama.oran(m.data, m.info.width, m.info.height, m.info.resolution, (o.x, o.y)) if m.data else None
         with self.kilit:
+            self.harita_no += 1
+            self.izgara = (np.array(m.data, dtype=np.int8).reshape(m.info.height, m.info.width),
+                           float(m.info.resolution), (o.x, o.y))
             self.s2['harita'] = {'genislik': m.info.width, 'yukseklik': m.info.height,
                                  'cozunurluk': round(m.info.resolution, 3),
-                                 'bilinen_oran': round(bilinen / n, 4) if n else 0.0}
+                                 'kapsama': round(oran, 4) if oran is not None else 0.0}
+
+    def _tarama(self, m):
+        with self.kilit:
+            self.tarama = (np.array(m.ranges, dtype=np.float32), m.angle_min, m.angle_increment, m.range_min)
+            self.t_tarama = time.monotonic()
+
+    def canli_harita(self, son):
+        """Sayfadaki harita: deger + 1 (0: bilinmeyen, 1..101: doluluk yuzdesi), satir 0 altta. Yenisi yoksa yalniz no."""
+        with self.kilit:
+            g, no = self.izgara, self.harita_no
+        if g is None or no == son:
+            return {'no': no if g is not None else -1}
+        return {'no': no, 'w': g[0].shape[1], 'h': g[0].shape[0], 'res': g[1], 'ox': g[2][0], 'oy': g[2][1],
+                'veri': base64.b64encode((g[0].astype(np.int16) + 1).astype(np.uint8).tobytes()).decode()}
+
+    # --- haritadan secilen noktaya gitme (yalniz "nokta" modu)
+    def hedef_ver(self, x, y, v):
+        if not self.hedef_izinli:
+            raise K.GecersizIstek('haritadan nokta secme yalniz Soru 2 "haritadan nokta sec" modunda calisir')
+        with self.kilit:
+            g, poz, tar = self.izgara, self.poz, self.tarama
+        if g is None or poz is None or tar is None:
+            raise K.GecersizIstek('harita henuz gelmedi, birkac saniye bekleyin')
+        with self.surucu_kilit:
+            try:
+                self.surucu.ver(time.monotonic(), g, poz, (x, y), v)
+            except Ulasilamaz as e:
+                self.dur()
+                raise K.GecersizIstek(str(e))
+
+    def hedef_iptal(self, neden='iptal edildi'):
+        with self.surucu_kilit:
+            vardi = self.surucu.hedef is not None
+            self.surucu.birak(neden)
+        if vardi:
+            self.dur()
+
+    def _hedefe_git(self):
+        with self.surucu_kilit:
+            if self.surucu.hedef is None:
+                return
+            with self.kilit:
+                g, poz, tar, t = self.izgara, self.poz, self.tarama, min(self.t_poz, self.t_tarama)
+            simdi = time.monotonic()
+            k = self.surucu.adim(simdi, g, poz, tar, simdi - t)
+            if k is not None:
+                self._yayinla(*k)
 
     # --- elle surus
     def komut(self, v, w):
         if not self.surus_izinli:
-            raise K.GecersizIstek('elle surus yalniz Soru 2 "elle surus" modunda calisir')
+            raise K.GecersizIstek('elle surus yalniz Soru 2 "elle surus" ve "haritadan nokta sec" modlarinda calisir')
+        self.hedef_iptal('tusla surus basladi' if (v, w) != (0.0, 0.0) else 'durduruldu')
         self._yayinla(v, w)
 
     def _yayinla(self, v, w):
@@ -260,8 +328,11 @@ class DemoDugumu(Node):
             self.dur()
 
     def ozet(self):
+        with self.surucu_kilit:
+            s = self.surucu
+            h = {'durum': s.durum, 'mesaj': s.mesaj, 'hedef': s.hedef, 'yol': [(round(a, 2), round(b, 2)) for a, b in s.yol]}
         with self.kilit:
-            return {'soru1': json.loads(json.dumps(self.s1)), 'soru2': dict(self.s2),
+            return {'hedef': h, 'soru1': json.loads(json.dumps(self.s1)), 'soru2': dict(self.s2),
                     'surus': {'v': self.son_komut[0], 'w': self.son_komut[1]}}
 
 
@@ -285,6 +356,8 @@ class Panel:
             # WSLg: etkilesimsiz kabukta ~/.bashrc okunmadigi icin GPU ile cizim ayarlari burada verilir
             env.setdefault('GALLIUM_DRIVER', 'd3d12')
             env.setdefault('MESA_D3D12_DEFAULT_ADAPTER_NAME', 'NVIDIA')
+            # RViz (Ogre) X11 penceresi ister; Wayland secilirse "Invalid parentWindowHandle" ile kapanir
+            env.setdefault('QT_QPA_PLATFORM', 'xcb')
         return env
 
     def _yeni_oturum(self, etiket):
@@ -298,7 +371,8 @@ class Panel:
         self.surec = Surec(cmd, env, os.path.join(oturum, 'launch.log'))
         self.calisan = dict(bilgi, oturum=oturum, partition=env['GZ_PARTITION'], baslangic=time.time(),
                             komut=' '.join(cmd))
-        self.d.surus_izinli = bilgi.get('soru') == 2 and bilgi.get('mod') == 'elle'
+        self.d.surus_izinli = bilgi.get('soru') == 2 and bilgi.get('mod') in ('elle', 'nokta')
+        self.d.hedef_izinli = bilgi.get('soru') == 2 and bilgi.get('mod') == 'nokta'
 
     # --- sayfa istekleri
     def yerlesim(self, ad):
@@ -361,8 +435,9 @@ class Panel:
             return self._durdur()
 
     def _durdur(self):
-        self.d.surus_izinli = False
+        self.d.surus_izinli = self.d.hedef_izinli = False
         try:
+            self.d.hedef_iptal('simulasyon durduruldu')
             self.d.dur()
         except Exception:  # noqa: BLE001 - durdurmayi engellemesin
             pass
@@ -379,6 +454,14 @@ class Panel:
         self.d.komut(v, w)
         return {'tamam': True}
 
+    def hedef(self, istek):
+        h = K.hedef_istegi(istek)
+        if h['iptal']:
+            self.d.hedef_iptal()
+        else:
+            self.d.hedef_ver(h['x'], h['y'], h['v'])
+        return {'tamam': True}
+
     # --- islemler (arka planda, tek seferde bir tane)
     def islem_baslat(self, istek):
         ist = K.islem_istegi(istek)
@@ -391,6 +474,8 @@ class Panel:
             if ist['ad'] == 'turu_bitir':
                 if not c.get('kayit'):
                     raise K.GecersizIstek('turu bitirmek icin surus kaydi acik baslatilmali')
+                if ist['hedef'] == 'rapor' and c.get('mod') != 'elle':
+                    raise K.GecersizIstek('rapora yalniz elle surulen tur yazilir')
                 if ist['hedef'] == 'rapor':
                     cak = K.rapor_cakismalari(self._rapor_dizini())
                     if cak and not ist['uzerine_yaz']:
@@ -446,9 +531,10 @@ class Panel:
                     self.islem['ozet'] = [s.strip() for s in f if 'average rate' in s][-2:]
             elif ist['ad'] == 'turu_bitir':
                 hedef = self._rapor_dizini() if ist['hedef'] == 'rapor' else oturum
-                kayit = c['kayit']
+                kayit, ad = c['kayit'], 'soru2_' + c['mod']
+                self.d.hedef_iptal('tur bitirildi')
                 self._adim('haritayi kaydet', ['ros2', 'run', 'rk6_mapping', 'harita_kaydet', '--ros-args', '-p',
-                                               f'dosya:={hedef}/soru2_elle_harita'], log)
+                                               f'dosya:={hedef}/{ad}_harita'], log)
                 self.islem['adimlar'].append({'ad': 'simulasyonu kapat (kayit kapanir)', 'durum': 'calisiyor'})
                 with self.kilit:
                     notlar = self._durdur()['notlar']
@@ -460,12 +546,12 @@ class Panel:
                     self._adim('kaydi denetle', ['ros2', 'bag', 'info', kayit], log)
                 self._adim('gercek planla karsilastir',
                            ['ros2', 'run', 'rk6_mapping', 'harita_degerlendir', '--harita',
-                            f'{hedef}/soru2_elle_harita.yaml', '--cikti', f'{hedef}/soru2_elle', '--bag', kayit,
-                            '--baslik', BASLIK_ELLE], log)
+                            f'{hedef}/{ad}_harita.yaml', '--cikti', f'{hedef}/{ad}', '--bag', kayit,
+                            '--baslik', BASLIK[c['mod']]], log)
                 self._adim('parametre karsilastirmasi', ['ros2', 'run', 'rk6_mapping', 'parametre_karsilastir',
-                                                         '--bag', kayit, '--cikti', f'{hedef}/soru2_elle_param'], log)
-                self.islem['dosyalar'] = [f'{hedef}/soru2_elle_ust_uste.png', f'{hedef}/soru2_elle_metrikler.md',
-                                          f'{hedef}/soru2_elle_param_karsilastirma.png']
+                                                         '--bag', kayit, '--cikti', f'{hedef}/{ad}_param'], log)
+                self.islem['dosyalar'] = [f'{hedef}/{ad}_ust_uste.png', f'{hedef}/{ad}_metrikler.md',
+                                          f'{hedef}/{ad}_param_karsilastirma.png']
             if ist['ad'] in ('ara_kontrol', 'turu_bitir'):
                 with open(log, encoding='utf-8', errors='replace') as f:
                     self.islem['ozet'] = [s.strip() for s in f
@@ -536,6 +622,9 @@ def isleyici(panel, web_dizini):
                     return self._dosya(os.path.join(web_dizini, 'index.html'), 'text/html; charset=utf-8')
                 if u.path == '/api/durum':
                     return self._json(200, panel.durum())
+                if u.path == '/api/harita':
+                    son = q.get('son', ['-1'])[0]
+                    return self._json(200, panel.d.canli_harita(int(son) if son.lstrip('-').isdigit() else -1))
                 if u.path == '/api/yerlesim':
                     return self._json(200, panel.yerlesim(q.get('ad', ['yerlesim_1'])[0]))
                 if u.path == '/dosya':
@@ -556,7 +645,7 @@ def isleyici(panel, web_dizini):
                 veri = json.loads(self.rfile.read(n) or b'{}')
             except ValueError:
                 return self._json(400, {'hata': 'gecersiz JSON'})
-            yollar = {'/api/soru1': panel.soru1, '/api/soru2': panel.soru2, '/api/surus': panel.surus,
+            yollar = {'/api/soru1': panel.soru1, '/api/soru2': panel.soru2, '/api/surus': panel.surus, '/api/hedef': panel.hedef,
                       '/api/islem': panel.islem_baslat, '/api/durdur': lambda _v: panel.durdur()}
             f = yollar.get(urllib.parse.urlparse(self.path).path)
             if f is None:

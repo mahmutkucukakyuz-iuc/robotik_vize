@@ -918,13 +918,13 @@ def sonuc(k, son, kosu, run, rk, ayni):
             raise SystemExit(f'{kk}: yeniden hesap {row[kk]}, csv {v}')
     data, meta = load_map(os.path.join(son, 'soru2_harita.yaml'))
     g = run.get('golge')
-    # komutla surulen tur (soru2_elle_*, kesif kapali, ayri kosu): varsa duvar IoU sonuc kartina yazilir
+    # elle surulen tur (soru2_elle_*, kesif kapali, ayri kosu): varsa duvar IoU sonuc kartina yazilir
     elle_csv = os.path.join(son, 'soru2_elle_metrikler.csv')
     elle = read_csv_row(elle_csv, 'ayar', 'soru2_elle_harita.yaml') if os.path.exists(elle_csv) else None
-    elle_satir = (f'Keşif kapalı, komutla sürülen turda duvar IoU: {tr(elle["dolu_iou"], 3)}' if elle
+    elle_satir = (f'Keşif kapalı, elle sürülen turda duvar IoU: {tr(elle["dolu_iou"], 3)}' if elle
                   else 'Elle sürüş haritası henüz yok.')
     if elle:
-        k.src('komutla surulen tur', {'dolu_iou': elle['dolu_iou']}, 'soru2_elle_metrikler.csv')
+        k.src('elle surulen tur', {'dolu_iou': elle['dolu_iou']}, 'soru2_elle_metrikler.csv')
 
     def ciz():
         img, d = canvas()

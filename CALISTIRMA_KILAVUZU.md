@@ -41,7 +41,7 @@ Depo `~/rt_ws/src` dışında bir klasördeyse (`kurulum_wsl.sh` paketleri orada
 rsync -a --delete "$DEPO/ros2_ws/src/" ~/rt_ws/src/
 ```
 
-Vize dalında (`main`) derleme sonunda `Summary: 3 packages finished` görünür. Bu dalda (`final-isi-sensoru`) `ros2_ws/src` altında 7 paket var; final soruları için `~/rt_ws` yerine §0.1'deki `~/rt_final_ws` kullanılır. Yeni bir paket eklendiyse yeni terminal açın.
+Vize dalında (`main`) derleme sonunda `Summary: 3 packages finished` görünür. Bu dalda (`final-isi-sensoru`) `ros2_ws/src` altında 8 paket var; final soruları için `~/rt_ws` yerine §0.1'deki `~/rt_final_ws` kullanılır. Yeni bir paket eklendiyse yeni terminal açın.
 
 ### 0.1 Final çalışma alanı (`~/rt_final_ws`)
 
@@ -487,7 +487,7 @@ ros2 run rk6_mapping parametre_karsilastir --bag "$KAYIT" --cikti "$DEPO/rapor/s
 
 `ros2 bag info` "Could not find metadata" derse kayıt düzgün kapanmamıştır (ör. süreç öldürüldü); `ros2 bag reindex "$KAYIT"` metadata dosyasını yeniden yazar, sonra değerlendirme komutları çalışır (öldürülen bir kayıtla denendi).
 
-Bu zincir uçtan uca çalıştırıldı. Turu 23 Aralık 2026'da Mahmut'un isteğiyle yapay zekâ yardımcısı sürdü: komutları panelin elle sürüş arayüzüne betikle gönderdi, robotu elle seçilen ara noktalara yöneltti; keşif algoritması kapalıydı. Sonuçlar `rapor/sonuclar/soru2_elle_*` ve `soru2_map_yayini.txt` dosyalarında (90,7 m, 291 s simülasyon, dolu IoU 0,882, kapsama 0,9985). Bir insanın tuşlarla sürdüğü tam tur henüz yapılmadı; yapılırsa aynı dosyaların üzerine yazılır.
+Bu zincir uçtan uca çalıştırıldı. Turu 24 Aralık 2026'da Mahmut demo panelinden klavyeyle sürdü (109 tuş basışı, 0,3–0,5 m/s); keşif algoritması kapalıydı. Sonuçlar `rapor/sonuclar/soru2_elle_*` ve `soru2_map_yayini.txt` dosyalarında (79,7 m, 318 s simülasyon, dolu IoU 0,883, kapsama 0,9981). Yeni bir tur "rapora yaz" ile bitirilirse aynı dosyaların üzerine yazılır.
 
 2026-12-13'te bu bölümün komutları aynı metinle yeniden çalıştırıldı. Farklar: `DEPO` geçici ve adında boşluk olan bir klasörü gösterdi, `rviz:=true` yerine `gui:=false` kullanıldı (pencere açılmadı), robot sürülmedi ve teleop çalıştırılmadı. Çalışanlar:
 
@@ -570,6 +570,10 @@ Kapatmak için paneli başlattığınız pencerede Ctrl+C; açık simülasyon da
 | Sekme | Ne seçilir | Sayfada ne görünür |
 |---|---|---|
 | Soru 1 | Yerleşim 1–5, rastgele konum (tohum), sensör kaynağı, pencereler; küp sıcaklıkları (−25 … 95 °C) ve çıkarılacak küpler | Durum makinesi, sıradaki küp, parmak ucu sıcaklığı ve geçerliliği, uyarılar, küp küp kararlar (beklenen sınıfla) |
-| Soru 2 | Elle sürüş ya da otomatik keşif; Gazebo, RViz, sürüş kaydı | Robot konumu, haritanın bilinen oranı; ara kontrol, `/map` ölçümü ve "turu bitir" sonuçları (üst üste çizim sayfada) |
+| Soru 2 | Elle sürüş, haritadan nokta seçme (ek özellik) ya da otomatik keşif; Gazebo, RViz, sürüş kaydı | Canlı harita, robot konumu, haritalanan alan (lazerin görebileceği yerlerin yüzdesi; rapordaki kapsama ile aynı tanım); ara kontrol, `/map` ölçümü ve "turu bitir" sonuçları (üst üste çizim sayfada) |
 
-Elle sürüş: ok tuşları ya da W A S D, basılıyken gider, bırakınca durur; boşluk durdurur. Sayfa arka plana geçerse ya da 0,4 s komut gelmezse robot durur. "Turu bitir ve rapora yaz" §6.3'teki son komutları çalıştırıp `rapor/sonuclar/soru2_elle_*` ve `soru2_map_yayini.txt` dosyalarını yazar; bu dosyalar varsa üzerine yazmadan önce sorar. Öteki çıktılar `~/rk6_demo/<tarih_saat>_<soru>/` altına yazılır.
+Elle sürüş: ok tuşları ya da W A S D, basılıyken gider, bırakınca durur; boşluk durdurur. Sayfa arka plana geçerse ya da 0,4 s komut gelmezse robot durur.
+
+Haritadan nokta seçme: sayfadaki haritada beyaz bir yere tıklanır, robot yolu kendisi planlayıp gider; tuşa basmak ya da "Hedefi iptal et" hedefi bırakır. Gri (görülmemiş) ya da ulaşılamayan yer kabul edilmez; duvar dibine tıklanırsa hedef en yakın boş yere (en çok 0,4 m) kaydırılır. Bu tur rapora yazılamaz, çünkü ödevin istediği elle sürüş değildir.
+
+"Turu bitir ve rapora yaz" §6.3'teki son komutları çalıştırıp `rapor/sonuclar/soru2_elle_*` ve `soru2_map_yayini.txt` dosyalarını yazar; bu dosyalar varsa üzerine yazmadan önce sorar. Öteki çıktılar `~/rk6_demo/<tarih_saat>_<soru>/` altına yazılır.

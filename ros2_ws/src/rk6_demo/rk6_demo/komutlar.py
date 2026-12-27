@@ -9,7 +9,7 @@ import re
 
 YERLESIMLER = ('yerlesim_1', 'yerlesim_2', 'yerlesim_3', 'yerlesim_4', 'yerlesim_5')
 SENSORLER = ('node', 'gazebo')
-SORU2_MODLARI = ('elle', 'kesif')
+SORU2_MODLARI = ('elle', 'nokta', 'kesif')    # nokta: haritadan secilen noktaya gitme (ek ozellik)
 # Kup sicakligi icin kabul edilen aralik [C]: denenmis yerlesimlerdeki uclar (-22 ve 95 C) ile ayni bolge.
 SICAKLIK_MIN, SICAKLIK_MAX = -25.0, 95.0
 # Elle surus sinirlari: robot 0.32 m, kapilar 1.2 m (rk6_mapping/README.md); teleop varsayilani 0.3 / 0.8
@@ -93,14 +93,14 @@ def soru1_komutu(yerlesim_arg, istek, sonuc_dizini):
 
 
 def soru2_istegi(d):
-    """{'mod': 'elle'|'kesif', 'pencere': bool, 'rviz': bool, 'kayit': bool}"""
+    """{'mod': 'elle'|'nokta'|'kesif', 'pencere': bool, 'rviz': bool, 'kayit': bool}"""
     if not isinstance(d, dict):
         raise GecersizIstek('istek bir nesne olmali')
     mod = d.get('mod', 'elle')
     if mod not in SORU2_MODLARI:
-        raise GecersizIstek('mod: elle ya da kesif olmali')
+        raise GecersizIstek('mod: elle, nokta ya da kesif olmali')
     return {'mod': mod, 'pencere': _bool(d.get('pencere', True), 'pencere'),
-            'rviz': _bool(d.get('rviz', True), 'rviz'), 'kayit': _bool(d.get('kayit', mod == 'elle'), 'kayit')}
+            'rviz': _bool(d.get('rviz', True), 'rviz'), 'kayit': _bool(d.get('kayit', mod != 'kesif'), 'kayit')}
 
 
 def soru2_komutu(istek, kayit_dizini=None, harita_dosyasi=None):
@@ -116,6 +116,16 @@ def surus_istegi(d):
     if not isinstance(d, dict):
         raise GecersizIstek('istek bir nesne olmali')
     return _sayi(d.get('v', 0.0), 'v', -V_MAX, V_MAX), _sayi(d.get('w', 0.0), 'w', -W_MAX, W_MAX)
+
+
+def hedef_istegi(d):
+    """{'x', 'y': harita cercevesinde [m], 'v': en yuksek hiz} ya da {'iptal': true}"""
+    if not isinstance(d, dict):
+        raise GecersizIstek('istek bir nesne olmali')
+    if _bool(d.get('iptal', False), 'iptal'):
+        return {'iptal': True}
+    return {'iptal': False, 'x': _sayi(d.get('x'), 'x', -100, 100), 'y': _sayi(d.get('y'), 'y', -100, 100),
+            'v': _sayi(d.get('v', 0.3), 'v', 0.1, V_MAX)}
 
 
 ISLEMLER = ('ara_kontrol', 'map_olcum', 'turu_bitir')

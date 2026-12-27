@@ -1,6 +1,6 @@
 # rk6 final demo videoları: kurgu notları
 
-Teslim dosyaları: `rk6_final_soru1_demo.mp4` (Soru 1, v3, 113,1 s) ve `rk6_final_soru2_demo.mp4` (Soru 2, v6, 116,6 s); notları aşağıda "Soru 1 demo videosu" ve "Soru 2 demo videosu" başlıklarında. Klasördeki öteki final mp4'leri (`rk6_final_demo*.mp4`, `*_v1.mp4`, `*_v2.mp4`, `rk6_final_soru2_demo_v3.mp4`, `rk6_final_soru2_demo_v4.mp4`, `rk6_final_soru2_demo_v5.mp4`) eski sürüm arşividir.
+Teslim dosyaları: `rk6_final_soru1_demo.mp4` (Soru 1, v3, 113,1 s) ve `rk6_final_soru2_demo.mp4` (Soru 2, v7, 116,6 s); notları aşağıda "Soru 1 demo videosu" ve "Soru 2 demo videosu" başlıklarında. Klasördeki öteki final mp4'leri (`rk6_final_demo*.mp4`, `*_v1.mp4`, `*_v2.mp4`, `rk6_final_soru2_demo_v3.mp4`, `rk6_final_soru2_demo_v4.mp4`, `rk6_final_soru2_demo_v5.mp4`) eski sürüm arşividir.
 
 # Arşiv: eski 6 küplü video (`rk6_final_demo.mp4`)
 
@@ -371,8 +371,10 @@ Süreler (v2): açılış 4,2 s · sensör kartı 14 s · durum kartı 20 s · t
 
 # Soru 2 demo videosu (haritalama): kurgu notu
 
-Dosya: `rk6_final_soru2_demo.mp4` (v6, 2026-12-23). 116,6 s, 1920×1080, 30 fps, H.264 yuv420p (crf 20) + AAC (`-b:a 160k` ile kodlandı, 48 kHz stereo; ölçülen ortalama yaklaşık 119 kb/s), `+faststart`. Konu: diferansiyel robot, kendi yazdığımız log-odds doluluk ızgarası (`rk6_mapping`), otomatik keşif (bonus), temizlenmeyen sınırın başka bakış noktasından yeniden denenmesi, harita kaydı ve gerçek planla karşılaştırma.
-Arşiv: `rk6_final_soru2_demo_v5.mp4` (v5, 115,6 s; v6'dan tek farkı sonuç kartının son satırı), `rk6_final_soru2_demo_v4.mp4` (v4, 114,3 s; v5'ten tek farkı sonuç kartındaki karşılaştırma satırı), `rk6_final_soru2_demo_v3.mp4` (v3, 103,7 s; notu aşağıda "Arşiv: v3" başlığında), `rk6_final_soru2_demo_v2.mp4` (v2, rapor koşusu k5 ile ayrı bir video koşusu; notu "Arşiv: v2" başlığında), `rk6_final_soru2_demo_v1.mp4` (v1).
+Dosya: `rk6_final_soru2_demo.mp4` (v7, 2026-12-24). 116,6 s, 1920×1080, 30 fps, H.264 yuv420p (crf 20) + AAC (`-b:a 160k` ile kodlandı, 48 kHz stereo; ölçülen ortalama yaklaşık 119 kb/s), `+faststart`. Konu: diferansiyel robot, kendi yazdığımız log-odds doluluk ızgarası (`rk6_mapping`), otomatik keşif (bonus), temizlenmeyen sınırın başka bakış noktasından yeniden denenmesi, harita kaydı ve gerçek planla karşılaştırma.
+Arşiv: `rk6_final_soru2_demo_v6.mp4` (v6, 116,6 s; v7'den tek farkı sonuç kartının son satırı), `rk6_final_soru2_demo_v5.mp4` (v5, 115,6 s; v6'dan tek farkı sonuç kartının son satırı), `rk6_final_soru2_demo_v4.mp4` (v4, 114,3 s; v5'ten tek farkı sonuç kartındaki karşılaştırma satırı), `rk6_final_soru2_demo_v3.mp4` (v3, 103,7 s; notu aşağıda "Arşiv: v3" başlığında), `rk6_final_soru2_demo_v2.mp4` (v2, rapor koşusu k5 ile ayrı bir video koşusu; notu "Arşiv: v2" başlığında), `rk6_final_soru2_demo_v1.mp4` (v1).
+
+**v7'de ne değişti (2026-12-24).** Turu Mahmut klavyeyle sürdü; sonuç kartındaki satır "Keşif kapalı, elle sürülen turda duvar IoU: 0,883" oldu (kaynak `soru2_elle_metrikler.csv`). Başka değişiklik yok. Kareler `~/rk6_q2_video_k7_v7`.
 
 **v6'da ne değişti (2026-12-23).** Sonuç kartındaki "Elle sürüş haritası henüz yok." satırı bayatladı; yerine "Keşif kapalı, komutla sürülen turda duvar IoU: 0,882" geldi (kaynak `soru2_elle_metrikler.csv`). "Elle sürüş" denmedi, çünkü turu bir insan değil, panele komut gönderen betik sürdü. Kart 3 kelime uzadı (43 → 46 kelime, 14,4 → 15,4 s), toplam 116,6 s. Kareler `~/rk6_q2_video_k7_v6`.
 
@@ -397,7 +399,7 @@ Arşiv: `rk6_final_soru2_demo_v5.mp4` (v5, 115,6 s; v6'dan tek farkı sonuç kar
 2. **Algoritma, 17,9 s** (14,3–32,2), 5 adım: 4,37 / 2,70 / 2,40 / 3,03 / 5,37 s. Çizim v3 ile aynı (bu kaydın ilk taraması, Bresenham hücreleri, uç hücre, menzil dışı ışın, keşif öncesi `/map`); yazılar kısa. Renk kutuları yalnız 5. adımda (boş, dolu, bilinmeyen). 4. adımda panel içindeki "10 m: uç hücre dolu değil" etiketi kalktı; çarpı işareti duruyor, açıklaması adım satırında.
 3. **Keşif, 7× hız, 61,4 s** (32,2–93,6; harita kaydı 91,5 s, sonda 2 s bekleme): v3 ile aynı kareler. Yeniden deneme etiketi ~75,5–78,5 s, keşif uyarısı ~60,4 s. Ayrıntısı "Arşiv: v3" başlığında.
 4. **Parametre kartı, 7,7 s** (93,6–101,3): 0,05 / 0,10 / 0,20 m haritaları; altında tek tablo: Duvar IoU ve Boş alan IoU.
-5. **Sonuç kartı, 15,4 s** (101,3–116,6): `soru2_harita.pgm` küçük resmi ve "soru2_harita.pgm + .yaml (nav2 biçimi)"; Duvar precision / recall; Kapsama; "Keşif: 415 s, 99,9 m, 42 hedef"; "Bilinmeyen kalan boş hücre: 3" ve altında "Başka bakış noktasından yeniden deneme olmadan: 117"; "Poz: gürültüsüz odometri." ve "Keşif kapalı, komutla sürülen turda duvar IoU: 0,882".
+5. **Sonuç kartı, 15,4 s** (101,3–116,6): `soru2_harita.pgm` küçük resmi ve "soru2_harita.pgm + .yaml (nav2 biçimi)"; Duvar precision / recall; Kapsama; "Keşif: 415 s, 99,9 m, 42 hedef"; "Bilinmeyen kalan boş hücre: 3" ve altında "Başka bakış noktasından yeniden deneme olmadan: 117"; "Poz: gürültüsüz odometri." ve "Keşif kapalı, elle sürülen turda duvar IoU: 0,883".
 
 ## Okuma hızı
 | Kart adımı | Başlangıç | Yeni kelime | Süre | Kelime/s |
@@ -412,7 +414,7 @@ Arşiv: `rk6_final_soru2_demo_v5.mp4` (v5, 115,6 s; v6'dan tek farkı sonuç kar
 | Parametre kartı | 93,57 s | 23 | 7,70 s | 2,99 |
 | Sonuç kartı | 101,27 s | 39 | 13,03 s | 2,99 |
 
-Toplam 163 kelime (v6; v5'te 160, v4'te 156). Açılış metni 0,57 s'lik geçiş boyunca da ekranda; bu süre sayıma katılmadı. Sayılan metin adım adım `~/rk6_q2_video_k7_v6/kaynaklar.json` dosyasında, `okuma` altında.
+Toplam 163 kelime (v6 ve v7; v5'te 160, v4'te 156). Açılış metni 0,57 s'lik geçiş boyunca da ekranda; bu süre sayıma katılmadı. Sayılan metin adım adım `~/rk6_q2_video_k7_v7/kaynaklar.json` dosyasında, `okuma` altında.
 
 **Bu ölçütün dışında kalan.** Keşif bölümü hareketli; olay satırı sayılmadı ve hâlâ hızlı: yeniden deneme etiketi 18 kelime / 3 s, keşif uyarısı 19 kelime / 2,5 s, "KEŞİF TAMAMLANDI …" 9 kelime / 2,1 s, "Yeni hedef …" satırı ortalama 1,2 s'de bir değişiyor (48 satır). Bu bölüme dokunulmadı.
 
@@ -455,11 +457,11 @@ Yeni kayıt ve derleme yok. `~/rt_q2_ws` `--symlink-install` ile kurulu olduğu 
 
 ```bash
 source /opt/ros/lyrical/setup.bash && source ~/rt_q2_ws/install/setup.bash
-ros2 run rk6_mapping video_kurgu --raw ~/rk6_q2_video_raw_k7 --kosu ~/rt_q2_logs/k7 --out ~/rk6_q2_video_k7_v6 --tekrar_kume 7.37,1.15
-ros2 run rk6_mapping video_ses --out ~/rk6_q2_video_k7_v6
+ros2 run rk6_mapping video_kurgu --raw ~/rk6_q2_video_raw_k7 --kosu ~/rt_q2_logs/k7 --out ~/rk6_q2_video_k7_v7 --tekrar_kume 7.37,1.15
+ros2 run rk6_mapping video_ses --out ~/rk6_q2_video_k7_v7
 ```
 ```powershell
-ffmpeg -framerate 30 -i "\\wsl.localhost\Ubuntu-26.04\home\oflu\rk6_q2_video_k7_v6\frames\%06d.jpg" -i "\\wsl.localhost\Ubuntu-26.04\home\oflu\rk6_q2_video_k7_v6\soru2_ses.wav" -map 0:v -map 1:a -vf "scale=in_range=full:out_range=limited,format=yuv420p" -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -r 30 -c:a aac -b:a 160k -movflags +faststart -shortest rk6_final_soru2_demo.mp4
+ffmpeg -framerate 30 -i "\\wsl.localhost\Ubuntu-26.04\home\oflu\rk6_q2_video_k7_v7\frames\%06d.jpg" -i "\\wsl.localhost\Ubuntu-26.04\home\oflu\rk6_q2_video_k7_v7\soru2_ses.wav" -map 0:v -map 1:a -vf "scale=in_range=full:out_range=limited,format=yuv420p" -c:v libx264 -preset slow -crf 20 -pix_fmt yuv420p -r 30 -c:a aac -b:a 160k -movflags +faststart -shortest rk6_final_soru2_demo.mp4
 ```
 
 `video_kurgu` çıktısının sonunda her kart adımının kelime sayısı, süresi ve kelime/s değeri yazılır. v3 kareleri `~/rk6_q2_video_k7` altında duruyor.

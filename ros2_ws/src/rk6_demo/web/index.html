@@ -44,6 +44,8 @@ pre{background:var(--bg);border-radius:8px;padding:8px;font-size:12px;max-height
 .ped button.basili{background:var(--vurgu);color:#fff}
 .satir{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:6px 0}
 img.sonuc{width:100%;border-radius:8px;border:1px solid var(--cizgi);margin-top:8px;background:#fff}
+#harita{width:100%;aspect-ratio:4/3;border-radius:8px;border:1px solid var(--cizgi);background:#b2b2b2;display:block}
+#harita.sec{cursor:crosshair}
 #mesaj{min-height:20px}
 .gizli{display:none}
 </style>
@@ -114,6 +116,7 @@ img.sonuc{width:100%;border-radius:8px;border:1px solid var(--cizgi);margin-top:
         <h2>1. Modu seç</h2>
         <div class="satir">
           <label><input type="radio" name="mod" value="elle" checked onchange="modDegisti()"> Elle sürüş (PDF'in ana şartı)</label>
+          <label><input type="radio" name="mod" value="nokta" onchange="modDegisti()"> Haritadan nokta seç (ek özellik)</label>
           <label><input type="radio" name="mod" value="kesif" onchange="modDegisti()"> Otomatik keşif (bonus)</label>
         </div>
         <div class="satir">
@@ -139,10 +142,14 @@ img.sonuc{width:100%;border-radius:8px;border:1px solid var(--cizgi);margin-top:
         <h2>3. Haritayı izle ve kaydet</h2>
         <div class="satir">
           <div style="min-width:170px"><div class="soluk">Robot (odom)</div><b id="s2poz">—</b></div>
-          <div style="min-width:170px"><div class="soluk">Haritada bilinen hücre</div><b id="s2har">—</b></div>
+          <div style="min-width:170px"><div class="soluk" title="Lazerin görebileceği yerlerin (zemin, duvar ve engel yüzeyleri) haritaya giren payı; bina dışı ile duvar içleri sayılmaz">Haritalanan alan</div><b id="s2har">—</b></div>
           <div><div class="soluk">Komut</div><b id="s2kom">—</b></div>
         </div>
-        <p class="soluk">Harita RViz penceresinde canlı görünür. Ara kontrol, şu anki haritayı gerçek planla karşılaştırır; açık mavi kalan yerler henüz görülmemiş bölgelerdir.</p>
+        <canvas id="harita" width="960" height="720" aria-label="Robotun canlı haritası"></canvas>
+        <div class="satir"><b id="hedefDurum" aria-live="polite">Simülasyon başlayınca harita burada canlı çizilir.</b>
+          <button id="hedefIptal" onclick="hedefIptal()" disabled>Hedefi iptal et</button></div>
+        <p class="soluk">Beyaz: boş, siyah: engel, gri: henüz görülmedi. "Haritadan nokta seç" modunda beyaz bir yere tıkla, robot yolu kendisi bulur; bir tuşa basarsan hedef iptal olur ve sürüş sana geçer.</p>
+        <p class="soluk">Aynı harita RViz penceresinde de görünür. Ara kontrol, şu anki haritayı gerçek planla karşılaştırır; açık mavi kalan yerler henüz görülmemiş bölgelerdir.</p>
         <div class="satir">
           <button id="araBtn" onclick="islem('ara_kontrol','deneme')">Ara kontrol</button>
           <button id="mapBtn" onclick="islem('map_olcum','deneme')">/map yayınını ölç (30 s)</button>
@@ -217,7 +224,7 @@ async function soru1(){
 }
 
 // ---------------- Soru 2
-function modDegisti(){ const elle = document.querySelector('input[name=mod]:checked').value === 'elle'; document.getElementById('kayit').checked = elle; }
+function modDegisti(){ document.getElementById('kayit').checked = document.querySelector('input[name=mod]:checked').value !== 'kesif'; }
 async function soru2(){
   const veri = {mod: document.querySelector('input[name=mod]:checked').value, pencere: document.getElementById('pencere2').checked,
     rviz: document.getElementById('rviz').checked, kayit: document.getElementById('kayit').checked};
@@ -264,7 +271,7 @@ const basili = new Set();
 function tusYon(){ let v=0, w=0; for (const k of basili) { v += TUSLAR[k][0]; w += TUSLAR[k][1]; } return [Math.max(-1,Math.min(1,v)), Math.max(-1,Math.min(1,w))]; }
 document.addEventListener('keydown', e => {
   if (sek !== 2 || e.target.tagName === 'INPUT' && e.target.type !== 'range') return;
-  if (e.code === 'Space') { e.preventDefault(); basili.clear(); surusBirak(); return; }
+  if (e.code === 'Space') { e.preventDefault(); basili.clear(); surusBirak(); if (hedefVar()) hedefIptal(); return; }
   if (!TUSLAR[e.code]) return; e.preventDefault();
   if (!basili.has(e.code)) { basili.add(e.code); const [v,w] = tusYon(); surusBasla(v, w); }
 });
@@ -273,11 +280,84 @@ window.addEventListener('blur', () => { basili.clear(); surusBirak(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { basili.clear(); surusBirak(); } });
 for (const id of ['vmax','wmax']) document.getElementById(id).addEventListener('input', e => document.getElementById(id+'Y').textContent = tr(e.target.value, id==='vmax'?2:1));
 
+// ---------------- canlı harita ve noktaya gitme
+const HATA_TR = {'robot duvara cok yakin; once tuslarla biraz uzaklastirin':'Robot duvara çok yakın; önce tuşlarla biraz uzaklaştır.',
+  'nokta haritanin disinda':'Nokta haritanın dışında.', 'bu nokta duvar ya da engel':'Orası duvar ya da engel; beyaz bir yer seç.',
+  'bu nokta henuz haritada yok (gri); once yakinindaki beyaz alana gidin':'Orası henüz haritada yok (gri); önce yakınındaki beyaz alana git.',
+  'bu noktaya bilinen alandan yol yok':'Oraya bilinen alandan yol yok.', 'hedefe yaklasilamadi':'Hedefe yaklaşılamadı, robot durdu.',
+  'onde engel var, yol acilamadi':'Önde engel var, robot durdu.', 'lazer ya da odometri verisi kesildi':'Sensör verisi kesildi, robot durdu.',
+  'harita henuz gelmedi, birkac saniye bekleyin':'Harita henüz gelmedi, birkaç saniye bekle.', 'tusla surus basladi':'Hedef iptal: tuşla sürüyorsun.',
+  'iptal edildi':'Hedef iptal edildi.', 'durduruldu':'Hedef iptal edildi, robot durdu.'};
+let H = null, haritaResim = null, haritaIstek = false, redMesaj = null;
+const tuval = document.getElementById('harita');
+function hedefVar(){ return D && D.hedef && D.hedef.durum === 'gidiyor'; }
+async function haritaAl(){
+  if (haritaIstek) return; haritaIstek = true;
+  try {
+    const y = await api('/api/harita?son=' + (H ? H.no : -1));
+    if (y.no === -1) { H = null; haritaResim = null; }
+    else if (y.veri) {
+      const b = atob(y.veri), im = new ImageData(y.w, y.h);
+      for (let r = 0; r < y.h; r++) for (let c = 0; c < y.w; c++) {
+        const v = b.charCodeAt(r*y.w + c), g = v === 0 ? 178 : Math.max(0, Math.min(255, Math.round(255 - 3*(v-13)))), k = 4*((y.h-1-r)*y.w + c);
+        im.data[k] = im.data[k+1] = im.data[k+2] = g; im.data[k+3] = 255;
+      }
+      const t = document.createElement('canvas'); t.width = y.w; t.height = y.h; t.getContext('2d').putImageData(im, 0, 0);
+      haritaResim = t; H = y;
+      const yuk = Math.round(960*y.h/y.w);   // boyut atamak tuvali siler; yalniz degisince ata (yoksa her haritada pirpir)
+      if (tuval.height !== yuk) { tuval.height = yuk; tuval.style.aspectRatio = y.w + '/' + y.h; }
+    }
+  } catch(e) {} finally { haritaIstek = false; }
+}
+function piksel(x, y){ const o = tuval.width/(H.w*H.res); return [(x-H.ox)*o, tuval.height-(y-H.oy)*o]; }
+let gp = null, gpT = 0;                      // ekranda gosterilen poz: olculen poza yumusakca yaklasir
+function akiciPoz(){
+  const p = D.soru2.poz, t = performance.now(), k = 1 - Math.exp(-(t - gpT)/150); gpT = t;
+  if (!p) return gp = null;
+  if (!gp || Math.hypot(p.x-gp.x, p.y-gp.y) > 1) return gp = {...p};
+  const da = ((p.yaw_deg - gp.yaw_deg + 540) % 360 + 360) % 360 - 180;
+  return gp = {x: gp.x + k*(p.x-gp.x), y: gp.y + k*(p.y-gp.y), yaw_deg: gp.yaw_deg + k*da};
+}
+function haritaCiz(){
+  const g = tuval.getContext('2d'); g.fillStyle = '#b2b2b2'; g.fillRect(0, 0, tuval.width, tuval.height);
+  if (!H || !haritaResim) return;
+  g.imageSmoothingEnabled = false; g.drawImage(haritaResim, 0, 0, tuval.width, tuval.height);
+  const h = D.hedef, p = akiciPoz();
+  if (h.yol.length) { g.strokeStyle = '#1d5fa8'; g.lineWidth = 4; g.setLineDash([12, 8]); g.beginPath(); h.yol.forEach((q, i) => { const a = piksel(...q); i ? g.lineTo(...a) : g.moveTo(...a); }); g.stroke(); g.setLineDash([]); }
+  if (h.hedef) { const a = piksel(...h.hedef); g.strokeStyle = '#b42318'; g.lineWidth = 5; g.beginPath(); g.arc(a[0], a[1], 13, 0, 7); g.moveTo(a[0]-20, a[1]); g.lineTo(a[0]+20, a[1]); g.moveTo(a[0], a[1]-20); g.lineTo(a[0], a[1]+20); g.stroke(); }
+  if (p) { const a = piksel(p.x, p.y); g.save(); g.translate(...a); g.rotate(-p.yaw_deg*Math.PI/180); g.fillStyle = '#1f7a3a'; g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.moveTo(17, 0); g.lineTo(-12, 11); g.lineTo(-6, 0); g.lineTo(-12, -11); g.closePath(); g.fill(); g.stroke(); g.restore(); }
+}
+function hedefYaz(s2, nokta){
+  tuval.classList.toggle('sec', !!nokta); document.getElementById('hedefIptal').disabled = !hedefVar();
+  const h = D.hedef; let t = 'Simülasyon başlayınca harita burada canlı çizilir.', kotu = false;
+  if (redMesaj && Date.now() - redMesaj.t > 6000) redMesaj = null;
+  if (s2 && !nokta) t = 'Bu modda harita yalnız izlenir.';
+  if (nokta) {
+    t = 'Haritada beyaz bir yere tıkla.';
+    if (h.durum === 'gidiyor') { const p = D.soru2.poz; t = 'Gidiyor: kalan ' + tr(p ? Math.hypot(h.hedef[0]-p.x, h.hedef[1]-p.y) : null, 1) + ' m (kuş uçuşu).'; }
+    else if (h.durum === 'vardi') t = 'Vardı. Yeni bir yere tıkla.';
+    else if (h.durum === 'birakildi') { t = HATA_TR[h.mesaj] || h.mesaj; }
+    if (redMesaj) { t = redMesaj.m; kotu = true; }
+  }
+  const el = document.getElementById('hedefDurum'); if (el.textContent !== t) el.textContent = t; el.className = kotu ? 'hata' : '';
+}
+async function hedefIptal(){ try { await api('/api/hedef', {iptal: true}); } catch(e){ mesaj(e.message, true); } }
+tuval.addEventListener('click', async e => {
+  if (!H || !D || !D.calisan || !D.calisan.yasiyor || D.calisan.mod !== 'nokta') return;
+  const r = tuval.getBoundingClientRect(), k = tuval.clientLeft;
+  const x = H.ox + (e.clientX-r.left-k)/tuval.clientWidth*H.w*H.res, y = H.oy + (1-(e.clientY-r.top-k)/tuval.clientHeight)*H.h*H.res;
+  redMesaj = null;
+  try { await api('/api/hedef', {x: +x.toFixed(3), y: +y.toFixed(3), v: parseFloat(document.getElementById('vmax').value)}); }
+  catch(err){ redMesaj = {m: HATA_TR[err.message] || err.message, t: Date.now()}; }
+});
+setInterval(() => { if (sek === 2 && D && !document.hidden) haritaAl(); }, 500);
+(function kare(){ if (sek === 2 && D) haritaCiz(); requestAnimationFrame(kare); })();
+
 // ---------------- durum
 function ciz(){
   const c = D.calisan, calisiyor = c && c.yasiyor;
   const r = document.getElementById('durumRozet');
-  r.textContent = calisiyor ? `çalışıyor · Soru ${c.soru}${c.mod ? ' · ' + (c.mod==='elle'?'elle sürüş':'otomatik keşif') : ''}` : 'simülasyon kapalı';
+  r.textContent = calisiyor ? `çalışıyor · Soru ${c.soru}${c.mod ? ' · ' + ({elle:'elle sürüş', nokta:'haritadan nokta seç', kesif:'otomatik keşif'}[c.mod]) : ''}` : 'simülasyon kapalı';
   r.className = calisiyor ? 'calisiyor' : '';
   document.getElementById('calisanBilgi').textContent = calisiyor ? `${Math.floor(c.sure_s/60)} dk ${c.sure_s%60} s` : (c && c.cikis_kodu!==undefined ? `son çıkış kodu ${c.cikis_kodu}` : '');
   document.getElementById('durdurBtn').disabled = !calisiyor;
@@ -301,15 +381,16 @@ function ciz(){
   // Soru 2
   const p = D.soru2.poz, h = D.soru2.harita;
   document.getElementById('s2poz').textContent = p ? `x ${tr(p.x,2)} · y ${tr(p.y,2)} · ${p.yaw_deg}°` : '—';
-  document.getElementById('s2har').textContent = h ? `%${tr(h.bilinen_oran*100,1)} (${h.genislik}×${h.yukseklik}, ${tr(h.cozunurluk,2)} m)` : '—';
+  document.getElementById('s2har').textContent = h ? `%${tr(h.kapsama*100,1)}` : '—';
   document.getElementById('s2kom').textContent = `v ${tr(D.surus.v,2)} · w ${tr(D.surus.w,2)}`;
-  const s2 = calisiyor && c.soru===2, elle = s2 && c.mod==='elle';
+  const s2 = calisiyor && c.soru===2, elle = s2 && c.mod==='elle', nokta = s2 && c.mod==='nokta';
   document.querySelectorAll('#ped button').forEach(b => b.disabled = !D.surus_izinli);
   const islemSuruyor = D.islem && D.islem.durum === 'calisiyor';
   document.getElementById('araBtn').disabled = !s2 || islemSuruyor;
   document.getElementById('mapBtn').disabled = !s2 || islemSuruyor;
-  document.getElementById('bitirBtn').disabled = !elle || !c.kayit || islemSuruyor;
+  document.getElementById('bitirBtn').disabled = !(elle || nokta) || !c.kayit || islemSuruyor;
   document.getElementById('raporBtn').disabled = !elle || !c.kayit || islemSuruyor;
+  hedefYaz(s2, nokta);
   const i = D.islem, k = document.getElementById('islemKutu');
   if (!i) { k.innerHTML = ''; return; }
   const ad = {ara_kontrol:'Ara kontrol', map_olcum:'/map yayın ölçümü', turu_bitir:'Turu bitir'}[i.ad];
@@ -326,7 +407,7 @@ function ciz(){
 async function yokla(){
   try { D = await api('/api/durum'); ciz(); }
   catch(e){ const r = document.getElementById('durumRozet'); r.textContent = 'panel sunucusuna ulaşılamıyor'; r.className = ''; }
-  setTimeout(yokla, 500);
+  setTimeout(yokla, D && D.calisan && D.calisan.yasiyor && D.calisan.soru === 2 ? 200 : 500);
 }
 yerlesimYukle(); yokla();
 </script>

@@ -187,7 +187,7 @@ ros2 run rk6_mapping harita_degerlendir --harita "$DEPO/rapor/sonuclar/soru2_ell
 ros2 run rk6_mapping parametre_karsilastir --bag "$KAYIT" --cikti "$DEPO/rapor/sonuclar/soru2_elle_param"
 ```
 
-Bu zincir (kayıtlı launch, teleop, `harita_kaydet`, `bagdan_harita`, `harita_degerlendir --bag`) teleop'a betikle tuş gönderilerek kısa bir denemede uçtan uca çalıştırıldı. O denemede `/cmd_vel` yayıncısı teleop'tu, bag düzgün kapandı (494 tarama, 7 `/cmd_vel` mesajı) ve canlı kaydedilen harita bag'den çevrimdışı üretilenle aynı çıktı (76 800 hücrenin 0'ı farklı). Turu 23 Aralık 2026'da Mahmut'un isteğiyle yapay zekâ yardımcısı sürdü: komutları panelin elle sürüş arayüzüne betikle gönderdi, robotu elle seçilen ara noktalara yöneltti; keşif algoritması kapalıydı. Sonuçları `soru2_elle_*` dosyalarında; bir insanın tuşlarla sürdüğü tam tur henüz yok.
+Bu zincir (kayıtlı launch, teleop, `harita_kaydet`, `bagdan_harita`, `harita_degerlendir --bag`) teleop'a betikle tuş gönderilerek kısa bir denemede uçtan uca çalıştırıldı. O denemede `/cmd_vel` yayıncısı teleop'tu, bag düzgün kapandı (494 tarama, 7 `/cmd_vel` mesajı) ve canlı kaydedilen harita bag'den çevrimdışı üretilenle aynı çıktı (76 800 hücrenin 0'ı farklı). Tam tur: Turu 24 Aralık 2026'da Mahmut demo panelinden klavyeyle sürdü (109 tuş basışı, 0,3–0,5 m/s); keşif algoritması kapalıydı. Sonuçları `soru2_elle_*` dosyalarında.
 
 ### Bonus: otomatik keşif
 
@@ -236,11 +236,11 @@ Rapor için hazırlanan ham malzeme [`rapor/sonuclar/`](../../../rapor/sonuclar)
 | `soru2_parametreler.md` | Kullanılan parametreler | **k7** |
 | `soru2_lazer_dogrulama.md`, `soru2_lazer_bag_analizi.txt` | Lazer doğruluğu ölçümü (durgun pozlar ve sürüş kayıtları) | durgun pozlar + k3, k5 kayıtları (k7 kaydında denenmedi) |
 | `soru2_k5/` | Önceki rapor koşusu k5'in bütün dosyaları, eski adlarıyla (harita, metrikler, özet, parametre karşılaştırması). Buradaki üst üste çizimler eski çizim kodunun çıktısıdır (renk anahtarının sağ kenarı kesik); arşiv olduğu için yeniden üretilmedi | k5 (arşiv) |
-| `video/rk6_final_soru2_demo.mp4` | Demo videosu (v6, 117 s); açılış haritası, keşif bölümü, parametre kartı ve sonuç kartı aynı koşudan. Kartlar 3 kelime/s ölçütüne göre kısaltıldı; karttan çıkarılanlar ve sayıların kaynakları [`video/KURGU-NOTU.md`](../../../video/KURGU-NOTU.md) "Soru 2 demo videosu" bölümünde. Önceki sürümler `video/rk6_final_soru2_demo_v1.mp4`, `_v2.mp4`, `_v3.mp4`, `_v4.mp4`, `_v5.mp4` (arşiv) | **k7** |
-| `soru2_elle_*` | Komutla sürülen turun haritası, metrikleri, yolu ve 8 ayarlı parametre karşılaştırması (2026-12-23; keşif kapalı, 90.7 m, 291 s simülasyon, 3543 tarama) | **komutla sürülen tur** |
-| `soru2_map_yayini.txt` | Aynı turda `/map` yayın ölçümü (`ros2 topic info -v` ve `hz`): 0.92 Hz, duvar saatiyle (pencereler açık, simülasyon gerçek zamandan yavaş) | **komutla sürülen tur** |
+| `video/rk6_final_soru2_demo.mp4` | Demo videosu (v7, 117 s); açılış haritası, keşif bölümü, parametre kartı ve sonuç kartı aynı koşudan. Kartlar 3 kelime/s ölçütüne göre kısaltıldı; karttan çıkarılanlar ve sayıların kaynakları [`video/KURGU-NOTU.md`](../../../video/KURGU-NOTU.md) "Soru 2 demo videosu" bölümünde. Önceki sürümler `video/rk6_final_soru2_demo_v1.mp4`, `_v2.mp4`, `_v3.mp4`, `_v4.mp4`, `_v5.mp4` (arşiv) | **k7** |
+| `soru2_elle_*` | Elle sürülen turun haritası, metrikleri, yolu ve 8 ayarlı parametre karşılaştırması (2026-12-24; keşif kapalı, 79.7 m, 318 s simülasyon, 3751 tarama) | **elle sürülen tur** |
+| `soru2_map_yayini.txt` | Aynı turda `/map` yayın ölçümü (`ros2 topic info -v` ve `hz`): 1.02 Hz, duvar saatiyle | **elle sürülen tur** |
 
-**Komutla sürülen tur** (2026-12-23). Turu 23 Aralık 2026'da Mahmut'un isteğiyle yapay zekâ yardımcısı sürdü: komutları panelin elle sürüş arayüzüne betikle gönderdi, robotu elle seçilen ara noktalara yöneltti; keşif algoritması kapalıydı. Dolu precision / recall / IoU 0.9984 / 0.8829 / 0.8816, boş IoU 0.9948, dengeli doğruluk 0.9414, doğruluk 0.9951, kapsama 0.9985; yanlış dolu 4, bina dışında bilinen 0, bilinmeyen kalan gerçek boş hücre 2. En kısa lazer ölçümü 0.216 m (her üçüncü taramada bakıldı). Bir insanın tuşlarla sürdüğü tur değildir.
+**Elle sürülen tur** (2026-12-24). Turu 24 Aralık 2026'da Mahmut demo panelinden klavyeyle sürdü (109 tuş basışı, 0,3–0,5 m/s); keşif algoritması kapalıydı. Dolu precision / recall / IoU 0.9976 / 0.8850 / 0.8828, boş IoU 0.9953, dengeli doğruluk 0.9424, doğruluk 0.9956, kapsama 0.9981; yanlış dolu 6, bina dışında bilinen 0, bilinmeyen kalan gerçek boş hücre 3. En kısa lazer ölçümü 0.173 m (her beşinci taramada bakıldı).
 
 Aşağıdaki sonuçlar otomatik keşifle (bonus) toplanan sürüşten.
 
