@@ -43,7 +43,9 @@ sudo apt install ros-lyrical-ros-gz ros-lyrical-gz-ros2-control \
 
 ```bash
 mkdir -p ~/rt_ws/src && cd ~/rt_ws/src
-git clone https://github.com/mahmutkucukakyuz-iuc/robotik_vize.git
+git clone https://github.com/mahmutkucukakyuz-iuc/robotik_vize.git      # varsayılan dal main: yalnız vize projesi
+# Final projesi (bu dal) ayrı çalışma alanına klonlanır, ayrıntı: ../CALISTIRMA_KILAVUZU.md
+#   git clone -b final-isi-sensoru https://github.com/mahmutkucukakyuz-iuc/robotik_vize.git ~/rt_final_ws/src
 cd ~/rt_ws
 rosdep install --from-paths src --ignore-src -r -y              # isteğe bağlı
 colcon build --symlink-install
